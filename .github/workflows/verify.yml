@@ -1,0 +1,47 @@
+name: Lean proof
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - name: Install Lean (4.34.1 for the proof, 4.37.1 for its kernels nanoda and con-ron)
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.34.1
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.1
+      - name: Install comparator, lean4export and landrun
+        run: |
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          for tool in comparator lean4export; do
+            git clone --quiet --depth 1 --branch v4.34.0 "https://github.com/leanprover/$tool"
+            echo "leanprover/lean4:v4.34.1" > "$tool/lean-toolchain"
+            (cd "$tool" && lake build)
+            echo "$PWD/$tool/.lake/build/bin" >> "$GITHUB_PATH"
+          done
+          git clone --quiet https://github.com/Zouuup/landrun
+          git -C landrun checkout --quiet 69e763080fda1da648f19f3c427fa9321f532e7b
+          (cd landrun && go build -o landrun ./cmd/landrun)
+          echo "$PWD/landrun" >> "$GITHUB_PATH"
+      - name: Download the compiled files of Mathlib that the proof needs
+        run: |
+          modules="$(grep -rhoP '^import \KMathlib\S*' --include='*.lean' OAI OddCrossing Challenge.lean Solution.lean | sort -u)"
+          lake exe cache get $modules
+      - name: Build the proof, compare it with Challenge.lean, check the axioms and run three kernels
+        run: |
+          kernels="$(elan run leanprover/lean4:v4.37.1 lean --print-prefix)/bin"
+          jq --arg k "$kernels" '.external_kernels = {"nanoda": [$k + "/nanoda_bin"], "con-ron": [$k + "/con-ron"]}' \
+            comparator.json > "$RUNNER_TEMP/comparator.json"
+          lake env comparator "$RUNNER_TEMP/comparator.json"

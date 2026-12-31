@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite the paper."
+type: software
+title: "A crossing lemma with constant 2/27 for the independent odd crossing number: formal proof in Lean 4"
+authors:
+  - family-names: Hungerländer
+    given-names: Philipp
+    orcid: "https://orcid.org/0000-0002-9596-1298"
+    affiliation: "University of Klagenfurt; Anexia Holding GmbH"
+doi: "10.5281/zenodo.25832938"
+repository-code: "https://github.com/philipphungerlaender-coder/odd-crossing-lemma-2-27"
+date-released: 2026-12-31
+version: "1"
+license: Apache-2.0
+keywords:
+  - crossing lemma
+  - independent odd crossing number
+  - crossing number
+  - crossing number on surfaces
+  - bipartite graph
+  - tournament
+  - Lean 4
+  - formal proof
+preferred-citation:
+  type: article
+  title: "A crossing lemma with constant 2/27 for the independent odd crossing number"
+  authors:
+    - family-names: Hungerländer
+      given-names: Philipp
+      orcid: "https://orcid.org/0000-0002-9596-1298"
+      affiliation: "University of Klagenfurt; Anexia Holding GmbH"
+  journal: "Zenodo"
+  year: 2026
+  doi: "10.5281/zenodo.25832938"
