@@ -3,20 +3,16 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,enumitem,booktabs,flafter,needspace}
+\usepackage{amsmath,amssymb,amsthm,mathtools,enumitem,booktabs,flafter,needspace,xcolor}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={A crossing lemma with constant 2/27 for the independent odd crossing number},pdfauthor={Philipp Hungerländer},pdfkeywords={crossing lemma, independent odd crossing number, tournament, semistability, bipartite graph, Lean 4, formal proof}}
+\hypersetup{pdftitle={A crossing lemma with constant 2/27 for the independent odd crossing number},pdfauthor={Philipp Hungerländer},pdfkeywords={crossing lemma, independent odd crossing number, tournament, bilinear form, characteristic 2, bipartite graph, Lean 4, formal proof}}
 \newcommand{\F}{\mathbb F_2}
-\newcommand{\cE}{\mathcal E}\newcommand{\cR}{\mathcal R}\newcommand{\cP}{\mathcal P}\newcommand{\cG}{\mathcal G}
-\newcommand{\fd}{\mathfrak d}\newcommand{\fB}{\mathfrak B}
-\newcommand{\EE}{\mathbb E}
 \newcommand{\file}[1]{\texttt{#1}}
-\newcommand{\br}[1]{\langle#1\rangle}
+\newcommand{\offen}[1]{\textcolor{red}{[#1]}}
 \DeclareMathOperator{\crn}{cr}
 \DeclareMathOperator{\iocr}{iocr}
-\DeclareMathOperator{\rk}{rk}
-\DeclareMathOperator{\im}{im}
-\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{remark}\newtheorem*{remark}{Remark}
 \setlength{\emergencystretch}{2em}
 \title{A crossing lemma with constant $\frac2{27}$\\ for the independent odd crossing number}
@@ -25,11 +21,11 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{31 December 2026}
+\date{Version 2, 1 January 2027}
 \begin{document}
 \maketitle
 \begin{abstract}
-\noindent The independent odd crossing number of a graph is the smallest number of pairs of edges that have no common endpoint and cross an odd number of times, over all drawings of the graph in the plane. It is a lower bound for the crossing number, the pair crossing number, the odd and the algebraic crossing number. We prove that it is at least $\frac2{27}\,\frac{e^3}{n^2}\bigl(1-16\sqrt{n/e}\,\bigr)$ for every simple graph with $n\ge1$ vertices and $e\ge1$ edges. So for all these crossing numbers every constant below $\frac2{27}$ is possible in the crossing lemma if $\frac en$ is sufficiently large. This was known for the crossing number. For the independent odd crossing number the best earlier constants were $\frac1{18}$ (Nie) and $\frac8{135}$ (in a recent preprint of the author). For bipartite graphs we get every constant below~$\frac4{27}$. The same bounds hold on the projective plane, the torus and the Klein bottle. For complete graphs with $n\to\infty$ vertices our lower bounds for the crossing numbers on these surfaces are about $1.6$ to $2.0$ times as large as the earlier ones. Every constant below $\frac2{27}$ is possible on every closed connected surface if $\frac e{n^2}$ is also sufficiently small. The main step is a theorem about tournaments: a system of $2N$ subspaces, two for every vertex of a tournament with $N$ vertices, is semistable up to a small error if we replace every vertex by many copies. If this were false, an extremal subspace and a dual one would give a bilinear form $B$ and a linear form $\alpha\ne0$ with $B(x,y)+B(y,x)=\alpha(x)\alpha(y)$, which is impossible in characteristic~$2$. All theorems and corollaries are proved formally in Lean~4, for other surfaces in terms of the matrices of the drawings and up to one topological lemma. The author directed the work, and a large language model developed most of the arguments and wrote the new parts of the formal proof; see the disclosure at the end of the paper.
+\noindent The independent odd crossing number $\iocr(G)$ of a graph $G$ is the smallest number of pairs of edges that have no common endpoint and cross an odd number of times, over all drawings of $G$ in the plane. It is a lower bound for the crossing number and its usual variants. We prove that $\iocr(G)\ge\binom r2\bigl(e-(r+1)n+\binom{r+2}2\bigr)$ for every graph with $n$ vertices and $e$ edges and every integer $r$ with $1\le r<n$, and an analogous inequality for bipartite graphs. For the crossing number these inequalities were known, for the independent odd crossing number only for small parameters. It follows that $\iocr(G)\ge\frac{e(e-3n)(2e-3n)}{27n^2}$ if $n\ge1$ and $e\ge3n$. So for all these numbers the crossing lemma holds with every constant below $\frac2{27}$ if $\frac en$ is sufficiently large, with the same explicit bound as for the crossing number, and for bipartite graphs with every constant below~$\frac4{27}$. The main step is a proof of a conjecture of Schulze: a certain bilinear form on polynomials in two variables, which is defined by a tournament, is nonsingular over a field of rational functions of characteristic~$2$. Schaefer and \v Stefankovi\v c proved this if the two degrees differ by at most~$1$, and by a transfer theorem of Nie the general case implies the inequalities above. The proof compares an element of the radical, divided by a power of $X+Y$, with the same polynomial after a displacement of a few of the variables. An earlier version of this paper proved the constant $\frac2{27}$ with a different method and a larger error term. All theorems and corollaries are proved formally in Lean~4. The author directed the work, and a large language model developed most of the arguments and wrote the new parts of the formal proof; see the disclosure at the end of the paper.
 \end{abstract}
 
 \section{Introduction}
@@ -37,1037 +33,263 @@ All graphs in this paper are finite and simple. In a drawing of a graph in the p
 
 Two independent edges that cross an odd number of times cross at least once, and the sum of the signs of their crossings is odd and therefore not~$0$. So $\iocr(G)$ is a lower bound for the crossing number $\crn(G)$, which is the smallest number of crossings in a drawing of~$G$, for the pair crossing number, the odd crossing number and the algebraic crossing number, and for the versions of these numbers that do not count crossings of edges with a common endpoint, see the survey~\cite{S}. All lower bounds in this paper hold for each of these numbers.
 
-The crossing lemma~\cite{ACNS,L} says that $\crn(G)\ge k\,\frac{e^3}{n^2}$ with a constant $k>0$ for all graphs with $n$ vertices and $e\ge4n$ edges. For sufficiently large $\frac en$ every constant $k<\frac2{27}\approx0.0741$ is possible~\cite{H}. A construction of Pach and T\'oth~\cite{PT} shows that no constant larger than $\frac8{9\pi^2}\approx0.0901$ is possible, see also~\cite{PRTT}, and~\cite{CSSW} for this value and for a proof with a similar construction on the sphere. In a recent preprint, Lepsveridze and Sol\'e-Pi~\cite{LS} showed that $\frac8{9\pi^2}$ is not the best possible constant either. The same upper bounds hold for the independent odd crossing number, because $\iocr(G)\le\crn(G)$. For the independent odd crossing number, Uyar~\cite{U} proved the constant $\frac1{39.065}$ for $e\ge100n$, and Alm\'asi and T\'oth~\cite[Theorem~3]{AT} proved $\frac1{35}$ for $e\ge77n$. For sufficiently large $\frac en$, Nie~\cite[Theorem~1.1]{Ni} proved every constant below~$\frac1{18}$, and this was improved to every constant below $\frac8{135}$ in~\cite{H2}. For bipartite graphs with classes of $m_1$ and $m_2$ vertices the same papers give every constant below $\frac1{36}$~\cite[Theorem~1.1]{Ni} and below $\frac4{135}$~\cite[Theorem~1(b)]{H2} if we compare with $\frac{e^3}{m_1m_2}$, and therefore below $\frac19$ and below $\frac{16}{135}$ if we compare with~$\frac{e^3}{n^2}$. In~\cite[Section~8, Remark~3]{H} it was noted that the bounds for the crossing number also hold for two variants with a condition on the edges with a common endpoint, and it was left open whether they hold for the independent odd crossing number. We show that every constant below $\frac2{27}$ is possible for it, too, and we give explicit error terms. The largest terms in our bounds are the same as in~\cite{H}, but our bounds contain an additional term with the degrees of the vertices. It remains open whether the bounds in~\cite{H}, which have no such term, also hold for the independent odd crossing number.
-\begin{theorem}\label{thm:explicit}
+\paragraph{Linear bounds.} For the crossing number the following inequalities are Theorems~1 and~3 in~\cite{H}. We prove them for the independent odd crossing number.
+\begin{theorem}\label{thm:linear}
 \begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item Let $G$ be a graph with $n\ge1$ vertices and $e\ge1$ edges. Then
-\[
-\iocr(G)\ \ge\ \frac{2e^3}{27n^2}\Bigl(1-16\sqrt{\frac ne}\,\Bigr).
-\]
-\item Let $G$ be a bipartite graph with $e\ge1$ edges whose classes have $m_1\ge1$ and $m_2\ge1$ vertices, and let $m=\max(m_1,m_2)$. Then
-\[
-\iocr(G)\ \ge\ \frac{e^3}{27m_1m_2}\Bigl(1-15\,\sqrt[4]{\frac me}\,\Bigr).
-\]
+\item Let $G$ be a graph with $n$ vertices and $e$ edges. For every integer $r$ with $1\le r<n$ we have
+\begin{equation}\label{eq:main}
+\iocr(G)\ \ge\ \binom r2\Bigl(e-(r+1)\,n+\binom{r+2}2\Bigr).
+\end{equation}
+\item Let $G$ be a bipartite graph with $e$ edges whose classes have $m$ and $n$ vertices. For all integers $p,q\ge0$ with $p<m$ or $q<n$ we have
+\begin{equation}\label{eq:mainbip}
+\iocr(G)\ \ge\ pq\,\bigl(e-(q+1)\,m-(p+1)\,n+(p+1)(q+1)\bigr).
+\end{equation}
 \end{enumerate}
 \end{theorem}
+If $\bar e$ is the number of pairs of vertices that are not joined by an edge (in the bipartite case: pairs of vertices in different classes), the right-hand sides are
+\[
+\binom r2\Bigl(\binom{n-r-1}2-\bar e\Bigr)\qquad\text{and}\qquad pq\,\bigl((m-p-1)(n-q-1)-\bar e\bigr).
+\]
+For $K_n$ with $n\ge3$ and $r=\lfloor\frac{n-1}2\rfloor$, and for $K_{m,n}$ with $m,n\ge1$, $p=\lfloor\frac{m-1}2\rfloor$ and $q=\lfloor\frac{n-1}2\rfloor$, these are the numbers $H(n)=\frac14\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor\lfloor\frac{n-2}2\rfloor\lfloor\frac{n-3}2\rfloor$ and $Z(m,n)=\lfloor\frac m2\rfloor\lfloor\frac{m-1}2\rfloor\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor$ from the conjectures of Harary and Hill and of Zarankiewicz. So Theorem~\ref{thm:linear} contains the lower bounds $\iocr(K_n)\ge H(n)$ and $\iocr(K_{m,n})\ge Z(m,n)$. For the crossing number they were first proved by OpenAI~\cite{OAIn,OAI}, and Schaefer and \v Stefankovi\v c~\cite[Theorems~1 and~2]{SS} proved that the independent odd crossing numbers of these graphs are equal to their crossing numbers.
+
+For arbitrary graphs and the independent odd crossing number, Nie~\cite[Theorem~1.2]{Ni} proved~\eqref{eq:main} for $r\le4$ and~\eqref{eq:mainbip} for $\min\{p,q\}\le3$ (for $r=1$ and for $pq=0$ the right-hand sides are~$0$). The cases $r=5$ and $\min\{p,q\}=4$ follow from the transfer theorem~\cite[Theorem~2.1]{Ni} and from~\cite[Theorem~6]{H2}. In~\cite[Section~8, Remark~3]{H} it was left open whether the bounds of~\cite{H} hold for the independent odd crossing number. Theorem~\ref{thm:linear} shows that they do.
+
+\paragraph{Tournaments.} The main step is a theorem about tournaments. A \emph{tournament} on a finite set $V$ is a set of arcs $p\to q$ with $p,q\in V$ and $p\ne q$ that contains exactly one of the arcs $p\to q$ and $q\to p$ for any two distinct elements $p$ and $q$ of~$V$. For integers $A,B\ge1$ and a field $K$ let $Q_{A,B}$ be the space of all polynomials $f(X,Y)$ over $K$ of degree less than $A$ in $X$ and less than $B$ in~$Y$. Let $\F$ be the field with two elements.
+\begin{theorem}\label{thm:D}
+Let $A,B\ge1$, let $T$ be a tournament on a set $V$ with $A+B+1$ elements, and let $K=\F(x_p:p\in V)$ be the field of rational functions in independent variables~$x_p$. Let $c_p=\prod_{q\ne p}(x_p+x_q)^{-1}$. Then the bilinear form
+\[
+\Phi(f,g)=\sum_{p\to q}c_pc_q\,(x_p+x_q)\,f(x_p,x_q)\,g(x_q,x_p)
+\]
+on $Q_{A,B}$ is nonsingular: if $\Phi(f,g)=0$ for all $g\in Q_{A,B}$, then $f=0$.
+\end{theorem}
+This was conjectured by Schulze~\cite[Conjecture~D]{Sch}. In the notation of~\cite{Sch} the number of vertices is $N\ge3$, and the largest degrees that are allowed are $e_1=A-1$ and $e_2=B-1$ with $e_1+e_2=N-3$. Several cases were known. Schaefer and \v Stefankovi\v c~\cite[Theorem~3]{SS} proved the theorem for $|A-B|\le1$. Schulze proved it for $N\ge5$ if $\min\{A,B\}\le3$ or $|A-B|\le2$~\cite[Theorem~1.1]{Sch}, and, partly with the help of a computer, in all cases with $N\le15$ or $N=17$, in all cases with $\min\{A,B\}\le5$ and $N\le21$, and for $N=18$ and $\{A,B\}=\{6,11\}$~\cite[Corollary~1.4]{Sch}. It is also proved there for transitive tournaments and for several infinite families of other tournaments~\cite[Theorems~1.6 to~1.9]{Sch}. For $\min\{A,B\}=4$ and all $N$ it was proved in~\cite[Theorem~6]{H2}. The characteristic of the field is essential. In characteristic~$3$ the corresponding form, with $x_p-x_q$ in place of $x_p+x_q$ (also in~$c_p$), is already singular for the cyclic tournament on three vertices and $A=B=1$, because the three terms of $\Phi(1,1)$ are equal and their sum is therefore~$0$. An example with five vertices is given in~\cite[Remark~1.10]{Sch}.
+
+Tournaments occur in the following way, see~\cite[Section~3]{SS}. Let $D$ be a drawing of~$G$. We define a matrix $J$ over~$\F$ whose rows and columns are indexed by the edges of~$G$. Let $J(f,f)=1$. For independent edges $f$ and $g$ the entry $J(f,g)$ is the parity of the number of their crossings. Let $f\ne g$ be two edges with a common endpoint~$v$. We cut the counterclockwise cyclic order of the edges at $v$ at a fixed place and get a linear order. Let $J(f,g)$ be the parity of the number of crossings of $f$ and~$g$, plus~$1$ if $f$ comes before~$g$ in this order. Then $J(f,g)+J(g,f)=1$. So for every vertex $v$ the pairs $(f,g)$ with $f\ne g$ and $J(f,g)=1$ form a tournament on the set of the edges at~$v$. Since edges with a common endpoint may cross, it is in general not the transitive tournament of the order. Nie~\cite[Theorem~2.1]{Ni} proved a transfer theorem: \eqref{eq:main} and \eqref{eq:mainbip} hold for given parameters if the forms $\Phi$ of all tournaments are nonsingular for certain $A$ and $B$ that depend on the parameters and on the degrees of the vertices. Here the set $V$ consists of the edges at a vertex, and the variables $x_p$ belong to their other endpoints. Nie notes that a proof of Conjecture~D would therefore give both inequalities for all parameters. So Theorem~\ref{thm:linear} follows from Theorem~\ref{thm:D}, see Section~\ref{sec:transfer}.
+
+\paragraph{The crossing lemma.} The crossing lemma~\cite{ACNS,L} says that $\crn(G)\ge k\,\frac{e^3}{n^2}$ with a constant $k>0$ for all graphs with $n$ vertices and $e\ge4n$ edges. For sufficiently large $\frac en$ every constant $k<\frac2{27}\approx0.0741$ is possible~\cite{H}. No constant larger than $\frac8{9\pi^2}\approx0.0901$ is possible, see the references in~\cite{H}, and the same is true for the independent odd crossing number, because $\iocr(G)\le\crn(G)$. Theorem~\ref{thm:linear} gives the same lower bounds for $\iocr$ as~\cite[Corollaries~2 and~4]{H} for~$\crn$.
+\begin{corollary}\label{cor:cubic}
+Let $G$ be a graph with $e$ edges.
+\begin{enumerate}[label=\textup{(\alph*)},nosep,topsep=3pt,itemsep=3pt]
+\item If $G$ has $n\ge1$ vertices and $e\ge3n$, then $\iocr(G)\ge\frac{e\,(e-3n)(2e-3n)}{27\,n^2}$.
+\item If $G$ is bipartite and has $N\ge1$ vertices, then $\iocr(G)\ge\frac{(e-2N)(2e-N)^2}{27\,N^2}$.
+\item If $G$ is bipartite, its classes have $m\ge1$ and $n\ge1$ vertices, and $e\ge m+n$, then
+\[
+\iocr(G)\ \ge\ \frac{(e-m-n)^3}{27\,mn}-\frac{m^2+mn+n^2}{12\,mn}\,(e-m-n)-\frac{m+n}8 .
+\]
+\end{enumerate}
+\end{corollary}
+The bound in (a) is $\frac2{27}\cdot\frac{e^3}{n^2}\bigl(1-\frac{3n}e\bigr)\bigl(1-\frac{3n}{2e}\bigr)=\frac2{27}\cdot\frac{e^3}{n^2}-\frac{e^2}{3n}+\frac e3$.
 \begin{corollary}\label{cor:constant}
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item For every $k<\frac2{27}$ there is a number $C$ such that $\iocr(G)\ge k\,\frac{e^3}{n^2}$ for every graph $G$ with $n\ge1$ vertices and $e\ge Cn$ edges.
-\item For every $k<\frac1{27}$ there is a number $C$ such that $\iocr(G)\ge k\,\frac{e^3}{m_1m_2}$ for every bipartite graph $G$ whose classes have $m_1\ge1$ and $m_2\ge1$ vertices and that has $e\ge C\max(m_1,m_2)$ edges.
+\begin{enumerate}[label=\textup{(\alph*)},nosep,topsep=3pt,itemsep=3pt]
+\item Let $c\ge3$ be a real number. Then $\iocr(G)\ge\frac{(c-3)(2c-3)}{27\,c^2}\cdot\frac{e^3}{n^2}$ for every graph $G$ with $n\ge1$ vertices and $e\ge cn$ edges. So for every $k<\frac2{27}$ there is a number $C$ such that $\iocr(G)\ge k\,\frac{e^3}{n^2}$ for every graph $G$ with $n\ge1$ vertices and $e\ge Cn$ edges.
+\item Let $c\ge2$ be a real number. Then $\iocr(G)\ge\frac{(c-2)(2c-1)^2}{27\,c^3}\cdot\frac{e^3}{N^2}$ for every bipartite graph $G$ with $N\ge1$ vertices and $e\ge cN$ edges. So for every $k<\frac4{27}$ there is a number $C$ such that $\iocr(G)\ge k\,\frac{e^3}{N^2}$ for every bipartite graph $G$ with $N\ge1$ vertices and $e\ge CN$ edges.
+\item For every $k<\frac1{27}$ there is a number $C$ such that $\iocr(G)\ge k\,\frac{e^3}{mn}$ for every bipartite graph $G$ whose classes have $m\ge1$ and $n\ge1$ vertices and that has $e\ge C\max(m,n)$ edges.
 \end{enumerate}
 \end{corollary}
-\begin{proof}
-We can take $C=\bigl(\frac{16}{1-27k/2}\bigr)^2$ in (a) and $C=\bigl(\frac{15}{1-27k}\bigr)^4$ in~(b).
-\end{proof}
-Since $m_1m_2\le\frac14(m_1+m_2)^2$, part (b) gives every constant below $\frac4{27}$ for bipartite graphs if we compare with~$\frac{e^3}{n^2}$. The error terms in Theorem~\ref{thm:explicit} come from vertices of very large degree. The following bounds contain the degrees explicitly. We write $d_v$ for the degree of a vertex~$v$.
-\begin{theorem}\label{thm:degrees}
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item Let $G$ be a graph with $n$ vertices and $e$ edges. For every real number $s$ with $1\le s\le\frac{n-1}2$ we have
-\[
-\iocr(G)\ \ge\ 2s^2\,(e-2sn+2s^2)-s\,(e-sn)-\frac18\sum_vd_v(d_v-1).
-\]
-\item Let $G$ be a bipartite graph with $e$ edges whose classes $V_1$ and $V_2$ have $m_1$ and $m_2$ vertices. For all real numbers $r$ and $t$ with $0<r\le m_2$ and $t\ge\frac12$ we have
-\[
-\iocr(G)\ \ge\ rt\,(e-rm_1-tm_2+rt)-\frac r2\,(e-rm_1)-\frac14\sum_{x\in V_2}d_x(d_x-1).
-\]
-\end{enumerate}
-\end{theorem}
-The largest terms on the right-hand sides are the same as in the bounds for the crossing number in \cite[Theorems~1 and~3]{H}. For $K_n$ the theorem is asymptotically sharp for $n\to\infty$, and for $K_{m_1,m_2}$ it is asymptotically sharp if both classes grow. For $K_n$ with $n\ge4$ and $s=\frac n4$ part (a) gives $\iocr(K_n)\ge\frac{n^4}{64}-\frac{n^3}4$. For $K_{m_1,m_2}$ with $r=\frac{m_2}2$ and $t=\frac{m_1}2$ part (b) gives
-\[
-\iocr(K_{m_1,m_2})\ \ge\ \frac{m_1^2m_2^2}{16}-\frac{m_1m_2^2}8-\frac{m_1(m_1-1)m_2}4 .
-\]
-These graphs have drawings with at most $\frac{n^4}{64}$ and $\frac{m_1^2m_2^2}{16}$ crossings, respectively, and Schaefer and \v Stefankovi\v c~\cite{SS} have determined the independent odd crossing numbers of these graphs exactly. For graphs with fewer edges we use the theorem with $s=\frac e{3n}$ in (a) and with $r=\frac e{3m_1}$ and $t=\frac e{3m_2}$ in~(b), if these numbers satisfy the conditions.
-\begin{corollary}\label{cor:degrees}
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item Let $G$ be a graph with $n\ge1$ vertices and $e$ edges. Then
-\[
-\iocr(G)\ \ge\ \frac{2e^3}{27n^2}-\frac{2e^2}{9n}-\frac18\sum_vd_v(d_v-1).
-\]
-\item Let $G$ be a bipartite graph with $e$ edges whose classes $V_1$ and $V_2$ have $m_1\ge1$ and $m_2\ge1$ vertices. Then
-\[
-\iocr(G)\ \ge\ \frac{e^3}{27m_1m_2}-\frac{e^2}{9m_1}-\frac14\sum_{x\in V_2}d_x(d_x-1).
-\]
-\end{enumerate}
+In (a) the constant is larger than $\frac1{24}$, $\frac1{20}$ and $\frac1{15}$ for $c=9.2$, $12.8$ and~$44$, and for $0<k<\frac2{27}$ we can take $C=\frac{9+3\sqrt{1+108k}}{2\,(2-27k)}$. Since the inequalities of Theorem~\ref{thm:linear} are linear in~$e$, they can be added over several planes as in~\cite[Section~5]{H}.
+
+For the independent odd crossing number, Alm\'asi and T\'oth~\cite[Theorem~3]{AT} proved the constant $\frac1{35}$ for $e\ge77n$, see also~\cite{U}. For sufficiently large $\frac en$, Nie~\cite[Theorem~1.1]{Ni} proved every constant below~$\frac1{18}$, and this was improved to every constant below $\frac8{135}$ in~\cite{H2}; for bipartite graphs these two papers give every constant below $\frac19$ and below $\frac{16}{135}$ if we compare with~$\frac{e^3}{N^2}$. Version~1 of this paper on Zenodo~\cite{Hv1} proved every constant below $\frac2{27}$ and below~$\frac4{27}$, with the bounds $\frac{2e^3}{27n^2}\bigl(1-16\sqrt{n/e}\,\bigr)$ and, for bipartite graphs with classes of $m_1$ and $m_2$ vertices and $m=\max(m_1,m_2)$, $\frac{e^3}{27m_1m_2}\bigl(1-15\,\sqrt[4]{m/e}\,\bigr)$. Both follow from Corollary~\ref{cor:cubic}.
+
+\paragraph{Few odd crossings on every edge.} The bounds for the number of edges of $k$-planar graphs in~\cite[Corollary~6]{H} hold under a weaker assumption.
+\begin{corollary}\label{cor:few}
+Let $k\ge0$ be an integer, and let $G$ be a graph with $n$ vertices and $e$ edges that has a drawing in which every edge crosses at most $k$ of the edges that are independent of it an odd number of times. Then $e\le\frac14\bigl(9+3\sqrt{12k+1}\bigr)\,n$. If $G$ is bipartite, then $e\le\frac12\bigl(3+\sqrt{13.5\,k+1}\bigr)\,n$.
 \end{corollary}
-\begin{proof}
-(a) The first two terms are $\frac{2e^2(e-3n)}{27n^2}$. For $e<3n$ the right-hand side is therefore not positive. So let $e\ge3n$. Because of $e\le\frac{n(n-1)}2$ we can take $s=\frac e{3n}$ in Theorem~\ref{thm:degrees}(a), and we get the bound with the additional term $4s^4=\frac{4e^4}{81n^4}$ on the right-hand side.
 
-(b) The first two terms are $\frac{e^2(e-3m_2)}{27m_1m_2}$. For $e<3m_2$ the right-hand side is not positive. So let $e\ge3m_2$. Because of $e\le m_1m_2$ we can take $r=\frac e{3m_1}$ and $t=\frac e{3m_2}$ in Theorem~\ref{thm:degrees}(b), and we get the bound with the additional term $r^2t^2$ on the right-hand side.
-\end{proof}
-The additional term in the proof of (a) shows that the constant is larger than $\frac2{27}$ for dense graphs: For every $\delta>0$ and every $k<\frac2{27}\bigl(1+\frac{2\delta}3\bigr)$ we have $\iocr(G)\ge k\,\frac{e^3}{n^2}$ for all graphs with $e\ge\delta n^2$ edges and sufficiently many vertices.
-\begin{corollary}\label{cor:regular}
-Let $G$ be a regular graph with $n\ge1$ vertices and $e\ge1$ edges. Then
-\[
-\iocr(G)\ \ge\ \frac{2e^3}{27n^2}\Bigl(1-\frac{39n}{4e}\Bigr),\qquad\text{and}\qquad\iocr(G)\ \ge\ \frac{4e^3}{27n^2}\Bigl(1-\frac{39n}{8e}\Bigr)\quad\text{if $G$ is bipartite.}
-\]
+\paragraph{Chromatic number.} Albertson conjectured that every graph has at least as many crossings as the complete graph with the same chromatic number, see~\cite{ACF}. A recent preprint of Sadhu~\cite{Sd} contains a proof. For chromatic numbers $c\ge18$ there is a short proof with~\eqref{eq:main}~\cite[Corollary~14]{H}, and it also gives the corresponding statement for the independent odd crossing number.
+\begin{corollary}\label{cor:chrom}
+Every graph $G$ with chromatic number $c\ge18$ satisfies $\iocr(G)\ge H(c)$.
 \end{corollary}
-\begin{proof}
-We use Corollary~\ref{cor:degrees}. All degrees are $d=\frac{2e}n$. In the first case $\frac18\sum_vd_v(d_v-1)\le\frac18nd^2=\frac{e^2}{2n}$, and $\frac29+\frac12=\frac{13}{18}=\frac2{27}\cdot\frac{39}4$. If $G$ is bipartite, both classes have $\frac n2$ vertices, and $\frac14\sum_{x\in V_2}d_x(d_x-1)\le\frac14\cdot\frac n2\,d^2=\frac{e^2}{2n}$. Here $\frac{e^2}{9m_1}=\frac{2e^2}{9n}$, and $\frac{13}{18}=\frac4{27}\cdot\frac{39}8$.
-\end{proof}
-For the crossing number itself there are bounds with a smaller error term: we have $\crn(G)\ge\frac{2e^3}{27n^2}\bigl(1-\frac{3n}e\bigr)\bigl(1-\frac{3n}{2e}\bigr)$ for $e\ge3n$, without a condition on the degrees~\cite{H}. For the independent odd crossing number we have $\iocr(G)\ge\frac{8e^3}{135n^2}\bigl(1-\frac{3n}{2e-15n}\bigr)$ for $e\ge9n$~\cite{H2}, and this is better than Theorem~\ref{thm:explicit}(a) for $9n\le e\le6000n$. For bipartite graphs we have $\iocr(G)\ge\frac{4e^3}{135m_1m_2}\bigl(1-\frac{3m_2}e\bigr)$ for $e\ge15m_1$~\cite{H2}, and this is better than Theorem~\ref{thm:explicit}(b) for $15m\le e\le3\cdot10^7m$. The bound for regular graphs in Corollary~\ref{cor:regular} is better than the bounds for these graphs in~\cite[Theorem~1 and Corollary~5]{H2} for $e\ge42n$.
+By Theorem~1 in~\cite{SS} we have $H(c)=\iocr(K_c)$. The proof of Proposition~15 in~\cite{H} uses a theorem of Dirac. About crossings it uses only~\eqref{eq:main} and the fact that the crossing number of a subgraph is not larger than that of the graph. Both are true for the independent odd crossing number. So this proof gives the inequality of Corollary~\ref{cor:chrom} for all $c\ge9$; for $9\le c\le17$ this is not part of the formal proof.
 
-\paragraph{Tournaments.} The main step is a theorem about tournaments. A \emph{tournament} on a finite set $V$ is a set of arcs $p\to q$ with $p,q\in V$ and $p\ne q$ that contains exactly one of the arcs $p\to q$ and $q\to p$ for any two distinct elements $p$ and $q$ of~$V$. For $q\in V$ let $N(q)=\{p\in V:p\to q\}$ and $N[q]=N(q)\cup\{q\}$. Let $N$ be the number of elements of $V$, and let $b$ be an integer with $1\le b<N$. We take $n$ copies of every $p\in V$ (in this paragraph $n$ is not the number of vertices of a graph) and assign independent variables $x_{p,1},\dots,x_{p,n}$ to them. Let $K$ be a field of characteristic $2$ that contains these variables, let $A_n=K^{V\times\{1,\dots,n\}}$, and let $C_n\subseteq A_n$ be the space of the vectors $(c(x_{p,i}))_{p,i}$ for all polynomials $c$ of degree less than~$nb$. For $S\subseteq V$ and $c\in A_n$ let $1_Sc$ be the vector that we get from $c$ if we replace the coordinates with $p\notin S$ by~$0$. In the space $C_n\oplus A_n/C_n$ of dimension $nN$ we consider the subspaces
-\[
-E_S=\{(c,\,1_Sc+C_n):c\in C_n\}
-\]
-of dimension $nb$ for the $2N$ sets $S=N(q)$ and $S=N[q]$. Theorem~\ref{thm:semistable} says that
-\begin{equation}\label{eq:intro}
-\sum_{q\in V}\bigl(\dim(F\cap E_{N(q)})+\dim(F\cap E_{N[q]})\bigr)\ \le\ 2b\dim F+o(n)
+\paragraph{Sharp cases.} Because of $\iocr(G)\le\crn(G)$ we have $\iocr(G)=\crn(G)$ for every graph for which one of the inequalities of~\cite{H} is sharp. For most of the examples in~\cite[Section~8, Remarks~4 and~5]{H} this was shown by Nie~\cite[Theorems~5.1 and~5.2]{Ni}. Another example is $K_{m,n}$ without one edge~\cite[Corollary~5]{H}; here the case $|A-B|\le1$ of Theorem~\ref{thm:D} is sufficient. If we delete $d\in\{2,3\}$ edges without common endpoints from $K_{2r+1,2s+1}$ with $r,s\ge3$, then the best bound in~\eqref{eq:mainbip} is $r^2s^2-drs$, but $\iocr$ and $\crn$ are both equal to $r^2s^2-drs+d-1$, see the recent preprints~\cite{Li1,Li2}.
+
+\paragraph{Earlier work.} The method of evaluating polynomials at pairs of crossing edges is due to OpenAI~\cite{OAI,OAIn}. In~\cite{H} it was extended to arbitrary graphs, which gave the inequalities of Theorem~\ref{thm:linear} for the crossing number. Schaefer and \v Stefankovi\v c~\cite{SS} replaced signs by parities. The tournaments at the vertices of a drawing, the field of rational functions of characteristic~$2$ and the case $|A-B|\le1$ of Theorem~\ref{thm:D} are due to them. The statement of Theorem~\ref{thm:D} for all $A$ and $B$ is the conjecture of Schulze~\cite{Sch}, who proved the cases listed above. In another preprint, Schulze~\cite{Sch2} determines the crossing number and the independent odd crossing number of all complete tripartite graphs. The transfer from tournaments to the inequalities~\eqref{eq:main} and~\eqref{eq:mainbip} for arbitrary graphs is due to Nie~\cite{Ni}. New in this paper are the proof of Theorem~\ref{thm:D} for all $A$ and~$B$ and, as a consequence, Theorem~\ref{thm:linear} for all parameters and its corollaries, except for the asymptotic statements in Corollary~\ref{cor:constant}, which were already proved in version~1. The proof is in Section~\ref{sec:proofD}. Its main step extends a known fact: every element of the radical of $\Phi$ is zero on the diagonal $X=Y$, that is, it is divisible by $X+Y$. For $|A-B|\le1$ this is due to Schaefer and \v Stefankovi\v c~\cite[Lemma~6.1]{SS}, who prove it with derivatives with respect to the variables~$x_p$. For all $A$ and $B$ it is~\cite[Lemma~2.2(a)]{Sch}. This fact says nothing about the quotient. In Section~\ref{sec:proofD} we divide a nonzero element of the radical by the largest power of $X+Y$ that divides it, and we show that the quotient is zero on the diagonal, too. This is a contradiction. In this proof the displacement of several variables takes the place of the derivative.
+
+\paragraph{Version 1 and other surfaces.} Version~1 of this paper~\cite{Hv1} did not prove Conjecture~D. It used a theorem about tournaments with an error term instead, which is not needed any more and is not part of this version. With Theorem~\ref{thm:D} the inequalities~\eqref{eq:main} and~\eqref{eq:mainbip} also hold on every closed connected surface, with an additional term for the Euler genus. This is proved in~\cite{HS}, and it replaces the bounds of version~1 for other surfaces.
+
+\paragraph{Formal proof.} Theorems~\ref{thm:linear} and~\ref{thm:D}, all corollaries, the lower bounds for $K_n$ and $K_{m,n}$ after Theorem~\ref{thm:linear}, the inequality $\iocr(G)\le\crn(G)$ and the remark about weights at the end of Section~\ref{sec:proofD} are proved formally in Lean~4 (see Section~\ref{sec:lean}). The following parts are not in the formal proof: the inequalities between $\iocr$ and the other variants of the crossing number, the other statements in the text that are not part of a theorem or corollary (for example the remarks about sharp cases), and the comparisons with earlier work.
+
+\section{Proof of Theorem~\ref{thm:D}}\label{sec:proofD}
+All fields in this section have characteristic~$2$. Let $N=A+B+1$ be the number of elements of~$V$. For a system $y=(y_p)_{p\in V}$ of distinct elements of a field let $c_p(y)=\prod_{q\ne p}(y_p+y_q)^{-1}$. We write $x$ for the system $(x_p)_{p\in V}$ of the variables, so $c_p=c_p(x)$. By Lagrange interpolation
+\begin{equation}\label{eq:van}
+\sum_{p\in V}c_p(y)\,P(y_p)=0\qquad\text{for every polynomial $P$ of degree at most }N-2 .
 \end{equation}
-for all subspaces $F$ of this space, where the tournament and $b$ are fixed and $n\to\infty$. For the whole space there is equality without an error term. A system of subspaces with this property and without an error term is called semistable~\cite{K}.
+The form $\Phi$ is symmetric: $\Phi(f,g)+\Phi(g,f)$ is the sum of $c_pc_q(x_p+x_q)f(x_p,x_q)g(x_q,x_p)$ over all pairs $(p,q)$, where the terms with $p=q$ are~$0$. For fixed $q$ the terms are $c_pP(x_p)$ with a polynomial $P$ of degree at most $1+(A-1)+(B-1)=N-2$ that does not depend on~$p$. So the sum is $0$ by~\eqref{eq:van}.
 
-\paragraph{About the proof.} A drawing of $G$ gives a matrix $J$ over the field $\F$ with two elements. Its rows and columns are indexed by the edges of~$G$, and for independent edges $f$ and $g$ the entry $J(f,g)$ is the parity of the number of their crossings. For two edges with one common endpoint we have $J(f,g)+J(g,f)=1$. So for every vertex $v$ the matrix $J$ defines a tournament on the edges at~$v$. This is due to Schaefer and \v Stefankovi\v c~\cite{SS}. In Section~\ref{sec:cross} we consider a bipartite graph. We replace every vertex in one of the two classes by many copies, and $J$ gives a bilinear form $\fB$ between two spaces of families of polynomials. The rank of $\fB$ is small, because the form is zero if both families consist of cycles, that is, if the sum over the edges at every vertex is zero. The form has a block for every pair of vertices $v,v'$ in the other class. By \eqref{eq:intro} the blocks with $v=v'$ have almost the largest possible rank. An inequality for the ranks of the blocks of a matrix (Lemma~\ref{lem:blocks}) then shows that the sum of the ranks of the other blocks is large, too. On the other hand, a pair of copies of edges contributes to a block only if its entry in the matrix is~$1$, and then it contributes a form of rank at most~$1$. So this sum is at most the number of copies of the pairs of independent edges that cross an odd number of times, up to a term with the degrees. This gives a lower bound for the number of odd crossings (Theorem~\ref{thm:pairs}). In Section~\ref{sec:consequences} we use it for a random partition of the vertices of an arbitrary graph. The vertices of very large degree need an extra argument, an induction on the number of vertices.
+\paragraph{Outline.} Suppose that $\Phi$ is singular. We take a polynomial $f\ne0$ with $\Phi(f,g)=0$ for all~$g$ and divide it by the largest possible power $(X+Y)^k$. We compare the quotient $h$ with the same polynomial after a displacement of at most $k+1$ of the variables~$x_p$. The powers of $X+Y$ that we have removed leave room for a factor of degree~$k$ in each variable of the test polynomials, and this is sufficient to select a single displaced variable~$x_v$. The comparison is symmetric up to a term of order $k+1$ in the displacement, whose coefficient is the square of $c_v\,h(x_v,x_v)$. On the other hand, we can choose $f$ such that nothing changes if we displace all variables by the same amount. This shows that $h(x_v,x_v)=0$ for all~$v$. So $h(X,X)$ has more zeros than its degree allows and is~$0$, which contradicts the choice of~$k$.
 
-For \eqref{eq:intro} we argue by contradiction. We call the difference of the two sides, without the error term, the \emph{excess} of~$F$. We show first that the largest excess is attained, up to a small error, by a subspace $F$ that is described by finitely many subspaces of a space $E$ whose dimension is bounded independently of~$n$. For the subspaces with such a description, the excess and the dimension are integer multiples of~$n$ up to terms of lower order. We take a description for which the factor of the excess is as large as possible and, under this condition, the factor of the dimension is as small as possible. The annihilators of certain subspaces of $E$ describe a second subspace $F'$ for which the excess has the same factor. This is the only step in which $T$ has to be a tournament. It follows that $F$ is almost contained in~$F'$, and this gives a bilinear form $B$ on $E$ with
-\[
-B(x,y)+B(y,x)=\alpha(x)\alpha(y)
-\]
-for a linear form $\alpha\ne0$. For $y=x$ the left-hand side is $0$ in characteristic~$2$, and we get a contradiction. There is a more detailed outline at the beginning of Section~\ref{sec:semistable}.
-
-\paragraph{Other surfaces.} In Section~\ref{sec:surfaces} we consider drawings on closed connected surfaces. The matrix $J$ then has an additional term whose rank is at most the Euler genus of the surface. For the projective plane, the torus and the Klein bottle, Theorem~\ref{thm:explicit} is true without any change (Theorem~\ref{thm:surfaces}). For every closed connected surface~$S$ and every $k<\frac2{27}$ we have $\iocr_S(G)\ge k\,\frac{e^3}{n^2}$ if $\frac en$ is sufficiently large and $\frac e{n^2}$ is sufficiently small (Theorem~\ref{thm:allsurfaces}). For $n\to\infty$ our lower bounds for the crossing number of $K_n$ on the projective plane, the torus and the Klein bottle are larger than the earlier bounds by factors of about $1.6$, $1.7$ and $2.0$, respectively, see Table~\ref{tab:surfaces}. For the crossing number itself, the bounds in~\cite{H} without a term for the degrees can be generalized to all closed connected surfaces. This is done in~\cite{HS}, where also the crossing number of $K_{4,n}$ on each of these surfaces is determined. 
-
-\paragraph{Earlier work.} OpenAI~\cite{OAI,OAIn} proved lower bounds for the crossing numbers of complete bipartite and complete graphs by evaluating polynomials at pairs of crossing edges. These methods were extended to arbitrary graphs in~\cite{H}, where the constant $\frac2{27}$ was proved for the crossing number, with drawings in which edges with a common endpoint do not cross. Schaefer and \v Stefankovi\v c~\cite{SS} replaced signs by parities and determined the independent odd crossing numbers of the complete graphs and of the complete bipartite graphs. Nie~\cite{Ni} proved a transfer theorem that reduces lower bounds for $\iocr$ to the statement that a certain bilinear form on a space of polynomials in two variables is nonsingular for every tournament. Schulze~\cite[Conjecture~D]{Sch} conjectured that this is true for all tournaments with $N\ge3$ vertices and for all bounds $A,B\ge0$ for the two degrees with $A+B=N-3$, and he proved many cases. The constants $\frac1{18}$ and $\frac8{135}$ come from the first cases of this conjecture, and Nie notes that the whole conjecture would imply the bounds of~\cite{H} for the independent odd crossing number~\cite[Section~2]{Ni}, and so every constant below~$\frac2{27}$, see~\cite{H2}. We do not prove the conjecture. It is about forms without any defect, and Theorem~\ref{thm:semistable} has the error term~$o(n)$. But this theorem holds for all tournaments and all~$b$, and it is sufficient for the constant. In another preprint, Schulze~\cite{Sch2} determines the crossing number and the independent odd crossing number of all complete tripartite graphs.
-
-\paragraph{Formal proof.} All theorems and corollaries in this paper and the inequality $\iocr(G)\le\crn(G)$ are proved formally in Lean~4, see Section~\ref{sec:lean}. For the other surfaces the formal statements are about the matrices that we use in Section~\ref{sec:surfaces}. Lemma~\ref{lem:surfacedrawing}, which says that every drawing on a surface gives such a matrix, is not in the formal proof. The following parts are not in the formal proof, either: the inequalities between $\iocr$ and the other variants of the crossing number, the equivalence of Theorem~\ref{thm:semistable} and its formal version, the statements in the text that are not part of a theorem or corollary and not listed in Table~\ref{tab:lean} (for example about all bipartite graphs in terms of~$\frac{e^3}{n^2}$, about dense graphs, and about upper bounds), the comparisons with earlier work, the derivation of \eqref{eq:integerrank} from an inequality of OpenAI, and the example and the remark in Section~\ref{sec:semistable}.
-
-\section{A semistability theorem for tournaments}\label{sec:semistable}
-In this section no graph occurs, except in the remark at the end, and the letters $n$, $e$ and $r$ have a new meaning. We repeat the definitions from the introduction. Let $V$ be a set with $N\ge2$ elements and let $T$ be a tournament on~$V$. So for $p\ne q$ exactly one of $p\to q$ and $q\to p$ holds. For $q\in V$ let $N(q)=\{p\in V:p\to q\}$ and $N[q]=N(q)\cup\{q\}$. The \emph{rows} of $T$ are the $2N$ sets $N(q)$ and $N[q]$. Let $\cR$ be the family of the rows; a set that occurs several times is counted several times. We fix an integer $b$ with $1\le b<N$ and put $r=N-b$.
-
-Let $K_0$ be an algebraically closed field of characteristic~$2$, let $x_{p,i}$ for $p\in V$ and $i\ge1$ be algebraically independent over $K_0$, and let $K$ be an algebraically closed field that contains $K_0$ and all $x_{p,i}$. In this section $k$, $n$, $\ell$ and~$i$ are always integers. For $k\ge0$ let $R_k$ be the space of the polynomials in $K[x]$ of degree less than~$k$, and let $R_k=0$ for $k<0$. For $n\ge1$ let $A_n=K^{V\times\{1,\dots,n\}}$. We map a polynomial $c$ to the vector $(c(x_{p,i}))_{p,i}$ in $A_n$. This map is injective on $R_k$ for $k\le nN$. So we can regard $C_n=R_{nb}$ as a subspace of~$A_n$. Let
-\[
-\cE_n=C_n\oplus A_n/C_n,\qquad \dim\cE_n=nN.
-\]
-We write $[w]$ for the class of $w\in A_n$ in $A_n/C_n$. For $S\subseteq V$ and $w\in A_n$ let $1_Sw$ be the vector with the coordinates $w_{p,i}$ for $p\in S$ and $0$ for $p\notin S$. Let
-\[
-E_S=\{(c,[1_Sc]):c\in C_n\}\subseteq\cE_n,\qquad \dim E_S=nb.
-\]
-Since $1_Sc+1_{V\setminus S}c=c\in C_n$ for all $c\in C_n$, we have $E_S=E_{V\setminus S}$.
-\begin{theorem}\label{thm:semistable}
-For $n\ge1$ let $\delta_n$ be the maximum of $\sum_{S\in\cR}\dim(F\cap E_S)-2b\dim F$ over all subspaces $F$ of~$\cE_n$. Then $\delta_n/n\to0$ for $n\to\infty$.
-\end{theorem}
-For $F=0$ and for $F=\cE_n$ the difference in the theorem is~$0$, because $2N\cdot nb=2b\cdot nN$. So $\delta_n\ge0$. The number $\delta_n$ depends only on $T$, $b$, $n$ and~$K_0$. It does not change if we replace $K$ by the algebraic closure of the field that is generated by $K_0$ and the $nN$ elements $x_{p,i}$ with $i\le n$; this follows from the argument about Grassmannians in Section~\ref{sec:data}. The theorem says that the $2N$ subspaces $E_S$ of $\cE_n$ form a semistable system up to an error of $o(n)$. In the proof we use only once that $T$ is a tournament, namely in Lemma~\ref{lem:dual}. The decisive use of the characteristic is in the last lines of Section~\ref{sec:end}.
-
-\paragraph{An example.} Let $b=1$ and $F=E_\emptyset$. Then $F\cap E_S=F$ for $S=\emptyset$ and for $S=V$, and $F\cap E_S=0$ for all other sets~$S$: if $1_Sc=c'$ on all points for two polynomials $c,c'$ of degree less than~$n$, then $c'$ is zero at the $n$ points $x_{p,i}$ for every $p\notin S$, and so $c'=0$ and $c=0$. So in this case the theorem says that the number of sources plus the number of sinks of $T$ is at most~$2$.
-
-\paragraph{Related results.} In the language of King~\cite{K} the theorem says that a certain representation of a star-shaped quiver with $2N$ arms is semistable up to an error of $o(n)$. For general representations of quivers such questions are well understood by the work of Schofield~\cite{Scho}. But the subspaces $E_S$ are not general: they are defined by the space $C_n$ and by the rows of~$T$, and for graphs instead of tournaments the theorem does not hold in general, see the remark at the end of this section. Lemma~\ref{lem:count} is a version with an explicit error term, for one particular family of representations, of a result of Crawley-Boevey~\cite[Corollary~1]{CB} on homomorphisms between a fixed representation and a general one. The comparison of an extremal subspace with a dual one is similar to arguments for self-dual representations, see for example~\cite[Section~2]{Y}. We do not know an earlier result that contains Theorem~\ref{thm:semistable}.
-
-\paragraph{Outline.} The excess of a subspace $F$ of $\cE_n$ is the difference in the theorem. We consider subspaces of $\cE_n$ that are described by finitely many subspaces of a space~$E$ (Section~\ref{sec:data}). The largest excess of all subspaces of $\cE_n$ is attained, up to a small error, by a subspace of this kind, and there is a bound for $\dim E$ that does not depend on~$n$ (Section~\ref{sec:approx}). For a subspace with the description $\fd$ the excess is $n\Psi(\fd)$ and the dimension is $nf(\fd)$, up to terms of the order~$\sqrt n$, with integers $\Psi(\fd)$ and~$f(\fd)$. If the theorem is false, we take a description $\fd$ of a subspace $F$ for which $\Psi(\fd)$ is as large as possible and $f(\fd)$ is as small as possible under this condition. For every $q\in V$ there is one subspace $L_q$ of $E$ that is responsible for both $\dim(F\cap E_{N(q)})$ and $\dim(F\cap E_{N[q]})$. Since $T$ is a tournament, the annihilators of the spaces $L_q$ describe a second subspace $F'$ of $\cE_n$ with the same value of~$\Psi$. Up to terms of lower order the intersection of $F$ and $F'$ then has the largest excess, too. Since $f(\fd)$ is as small as possible, $F$ is almost contained in~$F'$. This inclusion is a bilinear form $B$ on~$E$. It is unique, and so $B(x,y)+B(y,x)=\alpha(x)\alpha(y)$ for a linear form $\alpha\ne0$. For $y=x$ this is impossible in characteristic~$2$.
-
-\subsection{Data}\label{sec:data}
-All vector spaces have finite dimension, except spaces of polynomials. For a vector space $E$ over $K_0$ let $E^*$ be its dual space. We use the same letter for a subspace $L$ of $E$ and for $L\otimes K$. For subspaces $L$, $L'$, $P$ of a vector space
-\begin{equation}\label{eq:sup}
-\dim(L\cap P)+\dim(L'\cap P)\le\dim((L+L')\cap P)+\dim(L\cap L'\cap P).
+\paragraph{The polynomial $h$.} Suppose that $\Phi$ is singular. We fix an element $o\in V$. For the basis of $Q_{A,B}$ that consists of the polynomials $(X+x_o)^i(Y+x_o)^j$ with $0\le i<A$ and $0\le j<B$, the entries of the matrix of $\Phi$ are in the field $K_0$ that is generated by the sums $x_p+x_q$ with $p,q\in V$. A singular matrix with entries in $K_0$ has a nonzero vector with entries in $K_0$ in its kernel. So there is a polynomial $f\ne0$ in $Q_{A,B}$ whose coefficients for this basis are in $K_0$ and for which $\Phi(f,g)=0$ for all $g\in Q_{A,B}$. Let $(X+Y)^k$ be the highest power of $X+Y$ that divides~$f$, and let $f=(X+Y)^kh$. Then $h(X,X)\ne0$. The polynomial $h$ has degree less than $a$ in $X$ and less than $b$ in~$Y$, where $a=A-k$ and $b=B-k$. So $a+b+2k+1=N$. Since $X+Y=(X+x_o)+(Y+x_o)$, we can divide by $(X+Y)^k$ over $K_0$ in this basis, and $h=\sum_{i,j}\eta_{ij}\,(X+x_o)^i(Y+x_o)^j$ with $\eta_{ij}\in K_0$. Every $\eta_{ij}$ is a rational function of the variables~$x_p$. For a system $y=(y_p)_{p\in V}$ of elements of a field of characteristic~$2$ for which all $\eta_{ij}(y)$ are defined, let $h_y(X,Y)=\sum_{i,j}\eta_{ij}(y)\,(X+y_o)^i(Y+y_o)^j$. So $h_x=h$. An element of $K_0$ does not change if we add the same element to all variables~$x_p$. So for the system $x+\varepsilon=(x_p+\varepsilon)_{p\in V}$ with a new variable~$\varepsilon$ we have
+\begin{equation}\label{eq:shift}
+h_{x+\varepsilon}(X+\varepsilon,Y+\varepsilon)=h_x(X,Y).
 \end{equation}
-
-A \emph{datum} $\fd=(E,e,\alpha,(P_p)_{p\in V})$ consists of a vector space $E$ over $K_0$, an element $e\in E$, a linear form $\alpha\in E^*$ with $\alpha(e)=0$, and subspaces $P_p\subseteq E$. Let $\tau\colon E\to E$, $\tau(x)=x+\alpha(x)e$. Then $\tau^2=1$. For $S\subseteq V$ and $p\in V$ let $\tau_{S,p}=\tau$ if $p\in S$, and $\tau_{S,p}=1$ if $p\notin S$. For a subspace $L\subseteq E$ let
-\[
-\deg_S(L)=\sum_{p\in V}\dim(L\cap\tau_{S,p}P_p)-r\dim L,\qquad \deg(L)=\deg_\emptyset(L).
-\]
-By~\eqref{eq:sup} we have
-\begin{equation}\label{eq:degsup}
-\deg_S(L)+\deg_S(L')\le\deg_S(L+L')+\deg_S(L\cap L').
+Since $\Phi$ is symmetric, we have $\Phi(g,f)=0$ and $\Phi(f,g)=0$ for all~$g$. With $f=(X+Y)^kh_x$ these are the two equations
+\begin{equation}\label{eq:rad}
+\begin{aligned}
+\sum_{p\to q}c_p(x)c_q(x)\,(x_p+x_q)^{k+1}\,h_x(x_q,x_p)\,g(x_p,x_q)&=0,\\
+\sum_{p\to q}c_p(x)c_q(x)\,(x_p+x_q)^{k+1}\,h_x(x_p,x_q)\,g(x_q,x_p)&=0
+\end{aligned}
 \end{equation}
-So the subspaces with the largest value of $\deg_S$ are closed under sums and intersections, and there are a smallest and a largest one. The same is true if we consider only the subspaces of $\ker\alpha$, or only the subspaces that contain~$e$. Moreover
-\begin{equation}\label{eq:degeq}
-\deg_S(L)=\deg(L)\qquad\text{if }L\subseteq\ker\alpha\text{ or }e\in L.
-\end{equation}
-Indeed, in both cases $\tau L=L$, so $L\cap\tau P_p=\tau(L\cap P_p)$. Let
-\begin{gather*}
-z(\fd)=\max_{L\subseteq\ker\alpha}\deg(L)\ge0,\qquad f(\fd)=\max_{L\ni e}\deg(L)+r-z(\fd),\\
-g_S(\fd)=\max_{L\subseteq E}\deg_S(L)-z(\fd),\qquad \Psi(\fd)=\sum_{S\in\cR}g_S(\fd)-2b\,f(\fd).
-\end{gather*}
-These are integers. They do not change if we allow subspaces $L$ of $E\otimes K$: The subspaces of a fixed dimension that intersect given spaces in at least given dimensions form a closed subvariety of a Grassmannian that is defined over~$K_0$. If it has a point over $K$, it has a point over $K_0$, because $K_0$ is algebraically closed.
+for all $g$ of degree less than $A$ in $X$ and less than $B$ in~$Y$. They also hold if the coefficients of $g$ are in a larger field.
 
-Let $\cP$ be a subspace of $E\otimes K[x]$ with $\alpha(\cP)\subseteq R_{nb}$. We define a subspace of $\cE_n$ by
-\[
-F_n[\cP]=\bigl\{(\alpha(h),[w]):h\in\cP,\ w\in A_n,\ h(x_{p,i})+w_{p,i}e\in P_p\text{ for all }p\in V\text{ and }i\le n\bigr\},
-\]
-and we put $F_n(\fd)=F_n[E\otimes R_{nb}]$. Other spaces $\cP$ are only needed in Section~\ref{sec:stab}. For example, let $E$ have the basis $a,e$, let $\alpha(a)=1$ and $\alpha(e)=0$, and for a set $S\subseteq V$ let $P_p=\br{a}$ for $p\notin S$ and $P_p=\br{a+e}$ for $p\in S$. For $h=ca+ue$ with $c,u\in R_{nb}$ the condition says that $w=u+1_Sc$. So $F_n(\fd)=E_S$ in this case. In Section~\ref{sec:dim} we show that $\dim F_n(\fd)$ is close to $n f(\fd)$ and that $\dim(F_n(\fd)\cap E_S)$ is close to $n\,g_S(\fd)$.
-
-\subsection{Dimensions}\label{sec:dim}
-The following lemma is used in the proofs of Lemmas~\ref{lem:count} and~\ref{lem:approx}.
-\begin{lemma}\label{lem:walk}
-Let $0\le\beta\le1$, $c\ge0$ and $\eta\ge0$, and let $D_\ell(a)$ for $\ell\ge0$ and $a\in\mathbb Z$ be real numbers with $D_\ell(a)=0$ for $a\le0$, $D_0(a)=ca$ for $a\ge0$, and
-\[
-D_{\ell+1}(a)\le(1-\beta)D_\ell(a)+\beta D_\ell(a-1)+\eta\qquad\text{for }a\ge1.
-\]
-Then $D_\ell(a)\le c\bigl(\max(a-\beta\ell,0)+\tfrac12\sqrt\ell\bigr)+\ell\eta$.
-\end{lemma}
-\begin{proof}
-The inequality is true for $a\le0$, too. So by induction $D_\ell(a)\le c\,\EE\max(a-X,0)+\ell\eta$, where $X$ is the number of successes in $\ell$ independent trials with probability~$\beta$. We have $\max(a-X,0)\le\max(a-\beta\ell,0)+|X-\beta\ell|$ and $\EE|X-\beta\ell|\le\sqrt{\ell\beta(1-\beta)}\le\frac12\sqrt\ell$.
-\end{proof}
-\begin{lemma}\label{lem:count}
-Let $E$ be a vector space over $K_0$, let $Q_p\subseteq E$ be subspaces for $p\in V$, let $0\le k\le nN$, and let
-\begin{gather*}
-H=\{h\in E\otimes R_k:h(x_{p,i})\in Q_p\text{ for all }p\in V\text{ and }i\le n\},\\
-\mu=\max_{L\subseteq E}\Bigl(k\dim L-n\sum_{p\in V}\dim L/(L\cap Q_p)\Bigr).
-\end{gather*}
-Then $\mu\le\dim H\le\mu+N\sqrt n\dim E$.
-\end{lemma}
-The tournament does not occur in this lemma, and $V$ can be any finite set with $N\ge1$ elements.
-\begin{proof}
-For a subspace $L\subseteq E$ the elements of $L\otimes R_k$ that lie in $H$ are given by $n\sum_p\dim L/(L\cap Q_p)$ linear equations. This gives $\mu\le\dim H$. For $L=0$ the number in the brackets is $0$, so $\mu\ge0$.
-
-For $j\in\mathbb Z$ and $m=(m_p)\in\mathbb N^V$ let $s(j;m)$ be the dimension of the space of all $h\in E\otimes R_j$ with $h(y)\in Q_p$ for $m_p$ points $y$ for every $p\in V$, where all points are algebraically independent over~$K_0$. This dimension does not depend on the choice of the points: the rank of the linear system is determined by the minors that are~$0$, and the minors are polynomials in the points with coefficients in~$K_0$. We say that these are $m_p$ points of type~$p$. Let $j\ge1$, let $t$ be a further independent point, and let $W=\{h(t)\}$ be the space of the values at $t$ of the elements $h$ of this space. We regard $W$ as a subspace of $E\otimes K$; the maximum $\mu$ does not change if we allow such subspaces, see Section~\ref{sec:data}. The elements with $h(t)=0$ are the products of $x-t$ with the elements of the corresponding space for $j-1$. So $s(j;m)-s(j-1;m)=\dim W$. If we require that $h(t)\in Q_p$, the dimension decreases by $\dim W/(W\cap Q_p)$. If $p$ is chosen at random in $V$, then by the definition of $\mu$ the mean of this number is at least $\frac{k\dim W-\mu}{nN}$. With $\beta=\frac k{nN}$ the mean of $s(j;m')$, where $m'$ arises from $m$ if we add a point of random type, is therefore at most $(1-\beta)s(j;m)+\beta s(j-1;m)+\frac\mu{nN}$.
-
-Let $m$ be the vector of the numbers of points after $nN$ independent random choices of the type. Lemma~\ref{lem:walk} with $\ell=nN$, $a=k=\beta\ell$, $c=\dim E$ and $\eta=\frac\mu{nN}$ shows that the mean of $s(k;m)$ is at most $\frac12\sqrt{nN}\dim E+\mu$. A further point of type $p$ does not increase $s$ and decreases it by at most $\dim E$. So $\dim H\le s(k;m)+\dim E\sum_p\max(m_p-n,0)$ for every~$m$. Since $m_p$ has the mean $n$ and a variance of at most~$n$, the mean of $\max(m_p-n,0)=\frac12\bigl(|m_p-n|+(m_p-n)\bigr)$ is at most~$\frac12\sqrt n$. Altogether we get $\dim H\le\mu+\frac12(\sqrt{nN}+N\sqrt n)\dim E$.
-\end{proof}
-\begin{lemma}\label{lem:dims}
-Let $\fd$ be a datum. There is a constant $c$ that depends only on $N$ and $\dim E$ such that for all $n\ge1$ and all $S\subseteq V$
-\[
-|\dim F_n(\fd)-n\,f(\fd)|\le c\sqrt n,\qquad |\dim(F_n(\fd)\cap E_S)-n\,g_S(\fd)|\le c\sqrt n.
-\]
-In particular $0\le f(\fd)\le N$ and $0\le g_S(\fd)\le b$.
-\end{lemma}
-\begin{proof}
-We write $O(\sqrt n)$ for a number whose absolute value is at most $c\sqrt n$ with such a constant~$c$. For $S\subseteq V$ let $H_S$ be the space of all $h\in E\otimes R_{nb}$ with $h(x_{p,i})\in\tau_{S,p}P_p$ for all $p$ and $i$. By Lemma~\ref{lem:count} with $k=nb$ and $Q_p=\tau_{S,p}P_p$
-\begin{equation}\label{eq:rows}
-\dim H_S=n\max_{L\subseteq E}\deg_S(L)+O(\sqrt n),
-\end{equation}
-because $nb\dim L-n\sum_p(\dim L-\dim(L\cap Q_p))=n\deg_S(L)$. In the same way, with $\ker\alpha$ in place of $E$, the space $Z$ of all $h\in\ker\alpha\otimes R_{nb}$ with $h(x_{p,i})\in P_p$ for all $p$ and $i$ has the dimension $n\,z(\fd)+O(\sqrt n)$.
-
-\emph{Rows.} An element of $F_n(\fd)\cap E_S$ has the form $(\alpha(h),[w])$ as in the definition with $w=1_S\alpha(h)+u$ for some $u\in R_{nb}$. For $h'=h+ue$ we have $\alpha(h')=\alpha(h)$, and the condition for $h$ and $w$ says that $h'(x_{p,i})\in P_p$ for $p\notin S$ and $\tau h'(x_{p,i})\in P_p$ for $p\in S$, so $h'\in H_S$. Conversely, for $h'\in H_S$ the pair $h'$, $w=1_S\alpha(h')$ satisfies the condition. So $h'\mapsto(\alpha(h'),[1_S\alpha(h')])$ is a map from $H_S$ onto $F_n(\fd)\cap E_S$. Its kernel is~$Z$, since $\tau$ is the identity on $\ker\alpha$. This gives the second formula.
-
-\emph{The whole space.} Let $Y$ be the space of all pairs $(h,w)$ as in the definition of $F_n(\fd)$. The kernel of the map $(h,w)\mapsto(\alpha(h),[w])$ consists of the pairs with $\alpha(h)=0$ and $w=u\in R_{nb}$. With $h'=h+ue$ these are the pairs $(h',u)$ with $h'\in Z$ and $u\in R_{nb}$. So the kernel has the dimension $nz(\fd)+nb+O(\sqrt n)$. Let $\hat P_p=P_p+\br e$. For $(h,w)\in Y$ we have $h(x_{p,i})\in\hat P_p$. If this is true, then every $w_{p,i}$ is possible for $e\in P_p$, and exactly one $w_{p,i}$ is possible for $e\notin P_p$. So
-\begin{equation}\label{eq:pairs}
-\dim Y=\dim\hat H+n\,|\{p:e\in P_p\}|,\qquad \hat H=\{h\in E\otimes R_{nb}:h(x_{p,i})\in\hat P_p\text{ for all }p,i\}.
-\end{equation}
-By Lemma~\ref{lem:count} we have
-\[
-\dim\hat H=n\max_{L\subseteq E}\Bigl(\sum_p\dim(L\cap\hat P_p)-r\dim L\Bigr)+O(\sqrt n).
-\]
-If $e\notin L$ and we replace $L$ by $L+\br e$, then all $N$ dimensions $\dim(L\cap\hat P_p)$ increase by~$1$, and $N>r$. So we may assume that $e\in L$. Then $L\cap\hat P_p=(L\cap P_p)+\br e$. The dimension of this space is $\dim(L\cap P_p)$ if $e\in P_p$, and $\dim(L\cap P_p)+1$ if $e\notin P_p$. So the number in the brackets is $\deg(L)+|\{p:e\notin P_p\}|$, and
-\begin{equation}\label{eq:dimY}
-\dim Y=n\max_{L\ni e}\deg(L)+nN+O(\sqrt n).
-\end{equation}
-We subtract the dimension of the kernel. Since $N-b=r$, we get
-\[
-\dim F_n(\fd)=n\Bigl(\max_{L\ni e}\deg(L)+N-z(\fd)-b\Bigr)+O(\sqrt n)=n\,f(\fd)+O(\sqrt n).
-\]
-
-The last statement follows from $0\le\dim F_n(\fd)\le nN$ and $0\le\dim(F_n(\fd)\cap E_S)\le nb$.
-\end{proof}
-
-\subsection{The largest excess is almost attained by a datum}\label{sec:approx}
-For a real number $\kappa\ge0$ and a subspace $F\subseteq\cE_n$ let
-\[
-\varepsilon_\kappa(F)=\sum_{S\in\cR}\dim(F\cap E_S)-(2b+\kappa)\dim F,\qquad \delta_n^\kappa=\max_{F\subseteq\cE_n}\varepsilon_\kappa(F).
-\]
-So $\delta_n=\delta_n^0$. By Lemma~\ref{lem:dims}
-\begin{equation}\label{eq:excess}
-\varepsilon_\kappa(F_n(\fd))=n\bigl(\Psi(\fd)-\kappa f(\fd)\bigr)+O(\sqrt n)
-\end{equation}
-with a constant that depends only on $N$ and $\dim E$, if $\kappa\le2N$.
-\begin{lemma}\label{lem:approx}
-Let $0\le\kappa\le2r$ and $\varepsilon>0$. There is a number $D$ that depends only on $N$ and $\varepsilon$ such that for every $n\ge1$ there is a datum $\fd$ with $\dim E\le D$ and $\varepsilon_\kappa(F_n(\fd))\ge\delta_n^\kappa-\varepsilon n$.
-\end{lemma}
-\begin{proof}
-Let $y_1,y_2,\dots$ be distinct elements of~$K_0$. For a word $Q=(Q_1,\dots,Q_m)$ of rows and an integer $a$ let $\cG(a;Q)$ be the space of the polynomials $G\in\cE_n^*\otimes K[t]$ of degree less than $a$ in $t$ such that the linear form $G(y_j)$ is zero on $E_{Q_j}$ for $j=1,\dots,m$. Let $s(a;Q)$ be its dimension, let $W\subseteq\cE_n^*$ be the space of the values $G(y_{m+1})$ for $G\in\cG(a;Q)$, and let $F(a;Q)\subseteq\cE_n$ be the space on which all elements of $W$ are zero. For $a\ge1$ we have
-\[
-s(a;Q)-s(a-1;Q)=\dim W=nN-\dim F,\qquad F=F(a;Q),
-\]
-since the $G$ with $G(y_{m+1})=0$ are the products of $t-y_{m+1}$ with the elements of $\cG(a-1;Q)$. If we append a row $S$ to $Q$, the space $\cG(a;Q)$ gets smaller by the dimension of the restriction of $W$ to $E_S$, and this is $nb-\dim(F\cap E_S)$. Let $\beta=\frac{2b+\kappa}{2N}\le1$. The mean of $s(a;QS)$ over the $2N$ rows $S$ is
+\paragraph{Two systems.} We compare $h$ with the same polynomial for another system. Let $S\subseteq V$ be a set with at most $k+1$ elements. Let $s_u$ for $u\in S$ be new variables, and let $y_u=x_u+s_u$ for $u\in S$ and $y_p=x_p$ for $p\notin S$. The substitution $x_u\mapsto x_u+s_u$ is a homomorphism of fields $K\to K(s_u:u\in S)$, so \eqref{eq:rad} is also true for $y$ in place of~$x$. For polynomials $\alpha$ and $\beta$ in one variable of degree at most~$k$ with coefficients in $K(s_u:u\in S)$ let
 \begin{align*}
-&s(a;Q)-nb+\frac{\varepsilon_\kappa(F)+(2b+\kappa)\dim F}{2N}\\
-&\qquad=s(a;Q)-\beta(nN-\dim F)+\frac{\varepsilon_\kappa(F)+\kappa nN}{2N}\\
-&\qquad=(1-\beta)s(a;Q)+\beta s(a-1;Q)+\frac{\varepsilon_\kappa(F)+\kappa nN}{2N}.
+G(\alpha,\beta)&=\sum_{p\to q}c_p(x)\,c_q(y)\,(x_p+y_q)^{k+1}\,h_x(y_q,x_p)\,h_y(x_p,y_q)\,\alpha(x_p)\,\beta(y_q),\\
+G'(\beta,\alpha)&=\sum_{p\to q}c_p(y)\,c_q(x)\,(y_p+x_q)^{k+1}\,h_y(x_q,y_p)\,h_x(y_p,x_q)\,\beta(y_p)\,\alpha(x_q).
 \end{align*}
-
-We fix $\ell\ge1$ and put $a_0=\lceil\beta\ell\rceil$. Let $A$ be the largest value of $\varepsilon_\kappa(F(a;Q))$ for all words $Q$ with less than $\ell$ rows and all $1\le a\le a_0$. By Lemma~\ref{lem:walk} the mean of $s(a_0;Q)$ over all words $Q$ with $\ell$ rows is at most
-\begin{equation}\label{eq:upper}
-nN\bigl(1+\tfrac12\sqrt\ell\bigr)+\frac\ell{2N}\max(A+\kappa nN,0).
-\end{equation}
-(For $a\le a_0$ the proof of the lemma uses the recursion only for values up to $a_0$ and for the first $\ell$ steps.) On the other hand let $F_0$ be a subspace with $\varepsilon_\kappa(F_0)=\delta_n^\kappa$. If we only consider polynomials $G$ whose coefficients are zero on $F_0$, we see that
+The second sum is the first one with the roles of $x$ and $y$ exchanged. In both sums $\alpha$ belongs to the system $x$ and $\beta$ to the system~$y$. The sum $G(\alpha,\beta)$ depends on $S$ through the system~$y$; we write $G_S(\alpha,\beta)$ where this is important. If $S$ is empty, then $y=x$, and $G(\alpha,\beta)$ is the first sum in~\eqref{eq:rad} for $g(X,Y)=\alpha(X)\,\beta(Y)\,h_x(X,Y)$, so it is~$0$. The following lemma describes $G(\alpha,\beta)$ for every set $S$ with at most $k+1$ elements; the empty set is allowed.
+\begin{lemma}\label{lem:G}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $\alpha(x_u)=0$ for all $u\in S$, or if $\beta(y_u)=0$ for all $u\in S$, then $G(\alpha,\beta)=0$. So $G(\alpha,\beta)$ depends only on the values $\alpha(x_u)$ and $\beta(y_u)$ for $u\in S$.
+\item We have
 \[
-s(a_0;Q)\ge a_0(nN-\dim F_0)-\sum_{j=1}^\ell\bigl(nb-\dim(F_0\cap E_{Q_j})\bigr).
+G(\alpha,\beta)+G'(\beta,\alpha)=\sum_{u\in S}c_u(x)\,c_u(y)\,s_u^{k+1}\,h_x(y_u,x_u)\,h_y(x_u,y_u)\,\alpha(x_u)\,\beta(y_u).
 \]
-The mean of the right-hand side over all words with $\ell$ rows is, by the same calculation as above,
-\begin{equation}\label{eq:lower}
-(a_0-\beta\ell)(nN-\dim F_0)+\frac\ell{2N}(\delta_n^\kappa+\kappa nN)\ \ge\ \frac\ell{2N}(\delta_n^\kappa+\kappa nN).
-\end{equation}
-From \eqref{eq:upper} and \eqref{eq:lower} we get $\max(A+\kappa nN,0)\ge\delta_n^\kappa+\kappa nN-2N^2n\,\frac{1+\frac12\sqrt\ell}\ell$. We choose $\ell$, depending only on $N$ and $\varepsilon$, such that the last term is at most~$\varepsilon n$. Then $A\ge\delta_n^\kappa-\varepsilon n$ or $\delta_n^\kappa\le\varepsilon n$. In the second case we take the datum $\fd_0$ with $E=K_0$, $e=1$, $\alpha=0$ and $P_p=0$ for all~$p$. Then $F_n(\fd_0)=0$, because $h(x_{p,i})+w_{p,i}=0$ for all $p$ and $i$ means that $w\in R_{nb}$ and $[w]=0$. In the first case there are a word $Q$ with $m<\ell$ rows and a number $1\le a\le a_0$ with $\varepsilon_\kappa(F(a;Q))\ge\delta_n^\kappa-\varepsilon n$. We show that $F(a;Q)=F_n(\fd)$ for a datum with $\dim E\le m+a\le2\ell$.
-
-Let $t_0=y_{m+1}$. A vector $v\in\cE_n$ belongs to $F(a;Q)$ if and only if the linear form $G\mapsto G(t_0)(v)$ on the polynomials of degree less than $a$ is zero on $\cG(a;Q)$. This means that it is a sum of linear forms $G\mapsto G(y_j)(v_j)$ with $v_j\in E_{Q_j}$. If we compare the coefficients of $t^d$, we get
-\[
-t_0^dv=\sum_{j=1}^my_j^dv_j\qquad\text{for }0\le d<a.
-\]
-Let $v=(c,[w])$ and $v_j=(c_j,[1_{Q_j}c_j])$. The equations say that
-\begin{equation}\label{eq:combination}
-\sum_jc_j=c,\qquad\sum_j(y_j^d-t_0^d)c_j=0,\qquad t_0^dw=\sum_jy_j^d1_{Q_j}c_j+u_d\qquad(0\le d<a)
-\end{equation}
-with some $u_d\in R_{nb}$. Let
-\begin{gather*}
-E=\Bigl\{(\xi_j)\in K_0^m:\sum_j(y_j^d-t_0^d)\xi_j=0\text{ for }0\le d<a\Bigr\}\oplus K_0^a,\\
-\alpha\bigl((\xi_j),(\eta_d)\bigr)=\sum_j\xi_j,\qquad e=\bigl(0,(t_0^d)_{0\le d<a}\bigr),\\
-P_p=\Bigl\{\bigl((\xi_j),(\eta_d)\bigr)\in E:\sum_{j:\,p\in Q_j}y_j^d\xi_j+\eta_d=0\text{ for }0\le d<a\Bigr\}.
-\end{gather*}
-Then $\alpha(e)=0$. An element $h$ of $E\otimes R_{nb}$ consists of polynomials $c_j$ and $u_d$, and the condition $h(x_{p,i})+w_{p,i}e\in P_p$ is the third equation in \eqref{eq:combination} at the point $x_{p,i}$. So $F(a;Q)=F_n(\fd)$.
-\end{proof}
-\begin{lemma}\label{cor:max}
-The maximum $M$ of $\Psi(\fd)$ over all data exists, and $0\le M\le2Nb$. Let $0\le\kappa\le2r$, and let $m_\kappa$ be the supremum of $\Psi(\fd)-\kappa f(\fd)$ over all data. Then $\limsup_n\delta_n^\kappa/n\le m_\kappa$. In particular, Theorem~\ref{thm:semistable} follows if $M=0$.
+\end{enumerate}
 \end{lemma}
 \begin{proof}
-By Lemma~\ref{lem:dims} the integers $\Psi(\fd)$ are at most $2Nb$, and $\Psi(\fd_0)=0$ by~\eqref{eq:excess}, since $F_n(\fd_0)=0$ for all~$n$. The second statement follows from Lemma~\ref{lem:approx} and \eqref{eq:excess}, since for fixed $\varepsilon$ the constant in \eqref{eq:excess} is the same for all data with $\dim E\le D$.
+(a) Since $G$ is bilinear, the second statement follows from the first one. Let $\beta(y_u)=0$ for all $u\in S$. Then $\beta(Y)=\gamma(Y)\prod_{u\in S}(Y+y_u)$ for a polynomial $\gamma$ of degree at most $k-|S|$, with $\gamma=0$ if $|S|=k+1$. For $q\notin S$ we have $y_q=x_q$ and
+\[
+c_q(y)\prod_{u\in S}(y_q+y_u)=c_q(x)\prod_{u\in S}(x_q+x_u),
+\]
+and for $q\in S$ both products over $u$ are~$0$. So $G(\alpha,\beta)$ is the first sum in \eqref{eq:rad} for
+\[
+g(X,Y)=\alpha(X)\,\gamma(Y)\,h_y(X,Y)\prod_{u\in S}(Y+x_u).
+\]
+The degree of $g$ is at most $k+a-1=A-1$ in $X$ and at most $k+b-1=B-1$ in~$Y$, and therefore $G(\alpha,\beta)=0$. Now let $\alpha(x_u)=0$ for all $u\in S$. Then $\alpha(X)=\gamma(X)\prod_{u\in S}{(X+x_u)}$. In the same way $G(\alpha,\beta)$ is the second sum in \eqref{eq:rad}, for the system $y$ and for $g(X,Y)=\beta(X)\,\gamma(Y)\,h_x(X,Y)\prod_{u\in S}{(Y+y_u)}$.
+
+(b) If we exchange the names of $p$ and~$q$ in $G'(\beta,\alpha)$, we get the sum of the terms of $G(\alpha,\beta)$ over all pairs $(p,q)$ with $q\to p$. Since $T$ is a tournament, $G(\alpha,\beta)+G'(\beta,\alpha)$ is the sum of these terms over all pairs $(p,q)$ with $p\ne q$. The sum over all pairs $(p,q)$, including those with $p=q$, is $0$ by~\eqref{eq:van}, because for fixed $q$ the terms are $c_p(x)P(x_p)$ with a polynomial $P$ of degree at most $(k+1)+(b-1)+(a-1)+k=N-2$ that does not depend on~$p$. So only the terms with $p=q$ remain, and they are $0$ for $p\notin S$.
 \end{proof}
 
-\subsection{Sums and intersections}\label{sec:lattice}
-Let $\fd=(E,e,\alpha,(P_p))$ and $\fd'=(E',e',\alpha',(P'_p))$ be data. We define two data $\fd\sqcap\fd'=(E^\sqcap,e^\sqcap,\alpha^\sqcap,(P^\sqcap_p))$ and $\fd\sqcup\fd'=(E^\sqcup,e^\sqcup,\alpha^\sqcup,(P^\sqcup_p))$. The first one is
-\begin{gather*}
-E^\sqcap=\{(x,x')\in E\oplus E':\alpha(x)=\alpha'(x')\},\qquad e^\sqcap=(e,e'),\\
-\alpha^\sqcap(x,x')=\alpha(x),\qquad P^\sqcap_p=E^\sqcap\cap(P_p\oplus P'_p).
-\end{gather*}
-For the second one we write $\overline{(x,x')}$ for the class of $(x,x')$ in $E^\sqcup=(E\oplus E')/\br{(e,e')}$, and
+\paragraph{One vertex.} Now we fix an element $v\in V$ and show that $h(x_v,x_v)=0$. For every set $S$ with $v\in S$ and $|S|\le k+1$ let $\alpha_S$ and $\beta_S$ be the polynomials of degree $|S|-1$ with
 \[
-e^\sqcup=\overline{(e,0)}=\overline{(0,e')},\qquad\alpha^\sqcup\overline{(x,x')}=\alpha(x)+\alpha'(x'),\qquad P^\sqcup_p=\overline{P_p\oplus P'_p}.
+\alpha_S(x_v)=\beta_S(y_v)=1\qquad\text{and}\qquad\alpha_S(x_u)=\beta_S(y_u)=0\quad\text{for }u\in S\setminus\{v\},
 \]
-\begin{lemma}\label{lem:lattice}
-For all $n$ we have $F_n(\fd\sqcap\fd')=F_n(\fd)\cap F_n(\fd')$ and $F_n(\fd\sqcup\fd')=F_n(\fd)+F_n(\fd')$. Hence
-\[
-\Psi(\fd\sqcap\fd')+\Psi(\fd\sqcup\fd')\ge\Psi(\fd)+\Psi(\fd').
-\]
-\end{lemma}
-\begin{proof}
-It is clear that $F_n(\fd\sqcap\fd')$ is contained in both spaces. Let $(c,[w])$ belong to both spaces. Then there are $h\in E\otimes R_{nb}$ and $h'\in E'\otimes R_{nb}$ with $\alpha(h)=c=\alpha'(h')$, and $w_1,w_2\in A_n$ with $[w_1]=[w]=[w_2]$ such that $h(x_{p,i})+(w_1)_{p,i}e\in P_p$ and $h'(x_{p,i})+(w_2)_{p,i}e'\in P'_p$. The equations $\alpha(h)=c=\alpha'(h')$ hold for polynomials, since a polynomial of degree less than $nb$ is determined by its values. We have $w_2=w_1+u$ with $u\in R_{nb}$. So the pair $(h,h'+ue')$ belongs to $E^\sqcap\otimes R_{nb}$ and satisfies the condition for $\fd\sqcap\fd'$ with~$w_1$. This proves the first equation.
-
-An element of $E^\sqcup\otimes R_{nb}$ is given by $(h,h')$ with $h\in E\otimes R_{nb}$ and $h'\in E'\otimes R_{nb}$. The condition at $x_{p,i}$ is that there is $v_{p,i}\in K$ with $h(x_{p,i})+(w_{p,i}+v_{p,i})e\in P_p$ and $h'(x_{p,i})+v_{p,i}e'\in P'_p$. So the elements of $F_n(\fd\sqcup\fd')$ are the sums of $(\alpha(h),[w+v])\in F_n(\fd)$ and $(\alpha'(h'),[v])\in F_n(\fd')$. This is the second equation.
-
-By \eqref{eq:sup} we have $\varepsilon_0(F\cap F')+\varepsilon_0(F+F')\ge\varepsilon_0(F)+\varepsilon_0(F')$ for all subspaces $F$ and $F'$ of~$\cE_n$. We apply this to $F_n(\fd)$ and $F_n(\fd')$, divide by $n$, and let $n\to\infty$. Now \eqref{eq:excess} gives the inequality.
-\end{proof}
-
-\subsection{An extremal datum}\label{sec:min}
-From now on we assume that $M>0$, and we want to get a contradiction. Among all data with $\Psi(\fd)=M$ let $\fd=(E,e,\alpha,(P_p))$ be one for which $f(\fd)$ is as small as possible. Let $0<\kappa<\frac1{N+1}$. By Lemma~\ref{lem:dims} we have $\kappa f(\fd)\le\kappa N<1$. So for a datum $\fd'$ with $\Psi(\fd')\le M-1$ we have $\Psi(\fd')-\kappa f(\fd')\le M-1<M-\kappa f(\fd)$, and for a datum $\fd'$ with $\Psi(\fd')=M$ we have $f(\fd')\ge f(\fd)$. Hence $m_\kappa=M-\kappa f(\fd)$ in Lemma~\ref{cor:max}, and therefore
-\begin{equation}\label{eq:key}
-\varepsilon_\kappa(F)\le n\bigl(M-\kappa f(\fd)\bigr)+o(n)\qquad\text{for all subspaces }F\subseteq\cE_n.
-\end{equation}
-\begin{lemma}\label{lem:reduced}
-We may assume that
+and let $\Theta_S=G(\alpha_S,\beta_S)$. No denominator in $\Theta_S$ is $0$ if all variables $s_u$ are~$0$. So we can regard $\Theta_S$ as a power series in the variables $s_u$ for $u\in S$ with coefficients in~$K$. It has the following properties.
 \begin{enumerate}[label=\textup{(\roman*)},nosep]
-\item $\alpha\ne0$,
-\item $\deg(L)<0$ for all subspaces $0\ne L\subseteq\ker\alpha$,
-\item $\deg(L)<\deg(E)$ for all subspaces $L\subsetneq E$ with $e\in L$.
+\item Let $v\in S'\subseteq S$. If we put $s_u=0$ for all $u\in S\setminus S'$, we get~$\Theta_{S'}$. Indeed, $y$ is then the system that belongs to~$S'$, so $\Theta_S$ becomes $G_{S'}(\alpha_S,\bar\beta)$, where $\bar\beta$ is $\beta_S$ with $s_u=0$ for $u\in S\setminus S'$. For all $u\in S'$ the polynomials $\alpha_S$ and $\alpha_{S'}$ have the same value at~$x_u$, and $\bar\beta$ and $\beta_{S'}$ have the same value at~$y_u$. So we can use Lemma~\ref{lem:G}(a) for~$S'$.
+\item If we put $s_v=0$, we get~$0$. This follows from Lemma~\ref{lem:G}(a) for $S\setminus\{v\}$, because $\alpha_S(x_u)=0$ for all $u\in S\setminus\{v\}$.
+\item Let $\delta=c_v(x)\,h(x_v,x_v)$. In $\Theta_S$ we replace $x_u$ by $x_u+s_u$ for all $u\in S$ and do not change the variables~$s_u$. This also changes the coefficients, which are elements of~$K$, and we expand them again in powers of the~$s_u$. Let $\Theta_S(x+s;s)$ be the new series, and write $\Theta_S(x;s)$ for~$\Theta_S$. Then
+\[
+\Theta_S(x;s)+\Theta_S(x+s;s)=c_v(x)\,c_v(y)\,s_v^{k+1}\,h_x(y_v,x_v)\,h_y(x_v,y_v).
+\]
+Indeed, the substitution maps $x_u$ to~$y_u$ and, since the characteristic is~$2$, it maps $y_u=x_u+s_u$ to~$x_u$. So it exchanges $x$ and~$y$, and therefore also $h_x$ with $h_y$ and $\alpha_S$ with~$\beta_S$. Hence it maps $\Theta_S=G(\alpha_S,\beta_S)$ to $G'(\beta_S,\alpha_S)$. So the equation is Lemma~\ref{lem:G}(b), in which only the term with $u=v$ remains. If all $s_u$ are~$0$, the factor of $s_v^{k+1}$ on the right-hand side is~$\delta^2$. Hence the sum is $s_v^{k+1}\delta^2$ plus terms of degree larger than $k+1$ in the variables~$s_u$.
+\item $\Theta_S$ does not change if we replace $x_p$ by $x_p+\varepsilon$ for all $p\in V$. This follows from~\eqref{eq:shift} for $x$ and for~$y$, because $c_p(x)$, $c_q(y)$, $x_p+y_q$, $\alpha_S(x_p)$ and $\beta_S(y_q)$ depend only on sums of two of the elements $x_u$ and~$y_u$ with $u\in V$.
 \end{enumerate}
-Then $e\ne0$, $z(\fd)=0$, $f(\fd)=\deg(E)+r$, and $g_S(\fd)$ is the maximum of $\deg_S$.
-\end{lemma}
-\begin{proof}
-We replace $\fd$ twice by a datum that is not larger and has the same values of $f$ and of all~$g_S$.
+If $k=0$, then $S=\{v\}$, and we are done: by~(ii) the series $\Theta_S$ has no constant term, so it begins with a term $\mu(x)\,s_v$, where $\mu(x)\in K$ may be~$0$. The substitution in~(iii) changes $\mu(x)$ only by terms that contain~$s_v$. So both series in~(iii) have the same term of degree~$1$, these two terms cancel, and we get $\delta^2=0$. If $k\ge1$, this argument is not sufficient, because the changes of the coefficients of the terms of degree at most~$k$ contribute to the degree~$k+1$. By~(iv) the coefficients would not change if we displaced all variables by the same amount, but in $\Theta_S$ at most $k+1$ variables are displaced. So we combine the series $\Theta_S$ for all~$S$ in one polynomial.
 
-Let $Z\subseteq\ker\alpha$ be the largest subspace with $\deg(Z)=z(\fd)$. For $L\subseteq E$ we have $\deg_S(L\cap Z)\le z(\fd)=\deg_S(Z)$ by \eqref{eq:degeq}, so $\deg_S(L+Z)\ge\deg_S(L)$ by~\eqref{eq:degsup}. Suppose that $e\in Z$. Then the maximum $G$ of $\deg_S$ is attained at a subspace that contains $e$. By \eqref{eq:degeq} it does not depend on~$S$, and $G=\max_{L\ni e}\deg(L)$. With $g=G-z(\fd)$ we get $f(\fd)=g+r$ and $\Psi(\fd)=2Ng-2b(g+r)=2r(g-b)=2r(f(\fd)-N)\le0$, a contradiction. So $e\notin Z$. In particular $e\ne0$, and the image of $e$ in $E/Z$ is not~$0$. For $L\supseteq Z$ the image of $L\cap(\tau_{S,p}P_p+Z)=(L\cap\tau_{S,p}P_p)+Z$ in $E/Z$ has the dimension $\dim(L\cap\tau_{S,p}P_p)-\dim(Z\cap P_p)$. So for the datum with the space $E/Z$, the subspaces $(P_p+Z)/Z$ and the images of $e$ and $\alpha$ the number $\deg_S(L/Z)$ is $\deg_S(L)-z(\fd)$. Therefore $f$ and $g_S$ do not change, the new value of $z$ is $0$, and (ii) holds by the choice of~$Z$.
-
-Now let $X$ be the smallest subspace with $e\in X$ for which $\deg$ has the largest value among all subspaces that contain~$e$. For $L\subseteq E$ we have $\deg_S(L+X)=\deg(L+X)\le\deg(X)=\deg_S(X)$, so $\deg_S(L\cap X)\ge\deg_S(L)$ by~\eqref{eq:degsup}. We have $\tau X=X$, so for $L\subseteq X$ we have $L\cap\tau_{S,p}(P_p\cap X)=L\cap\tau_{S,p}P_p$. So $f$ and $g_S$ do not change if we replace $E$ by $X$ and $P_p$ by $P_p\cap X$. Now (iii) holds, and (ii) is still true. The formulas at the end of the lemma follow from (ii) and (iii). If $\alpha=0$, then (ii) says that $\deg_S(L)=\deg(L)\le0$ for all $L$, so $g_S(\fd)=0$ for all $S$ and $\Psi(\fd)\le0$, a contradiction.
-\end{proof}
-
-\subsection{Common maximizers}\label{sec:common}
-\begin{lemma}\label{lem:common}
-Let $q\in V$, and let $L^0$ and $L^1$ be the smallest subspaces of $E$ for which $\deg_{N(q)}$ and $\deg_{N[q]}$, respectively, are maximal. Then one of the spaces $L^0$, $L^1$ and $L^0+L^1$ is a maximizer of both functions.
-\end{lemma}
-\begin{proof}
-Let $\Delta(L)=\deg_{N[q]}(L)-\deg_{N(q)}(L)=\dim(L\cap\tau P_q)-\dim(L\cap P_q)$. Since $\tau$ is the identity on $\ker\alpha$, the spaces $L\cap\tau P_q$ and $L\cap P_q$ have the same intersection with $\ker\alpha$. So $\Delta(L)\in\{-1,0,1\}$, and $\Delta(L)=1$ if and only if $\alpha$ is zero on $L\cap P_q$ and not on $L\cap\tau P_q$; for $\Delta(L)=-1$ it is the other way round. Let $g^0$ and $g^1$ be the maxima of $\deg_{N(q)}$ and $\deg_{N[q]}$. Then $|g^0-g^1|\le1$. If $g^1=g^0+1$, then $\deg_{N(q)}(L^1)\ge g^1-1=g^0$, and $L^1$ is a maximizer of both functions. If $g^1=g^0-1$, the same is true for~$L^0$. So let $g^0=g^1=g$. If $\Delta(L^0)=0$ or $\Delta(L^1)=0$, we are done. Otherwise $\Delta(L^0)=-1$ and $\Delta(L^1)=1$, because $\Delta(L^0)=\deg_{N[q]}(L^0)-g\le0$ and $\Delta(L^1)=g-\deg_{N(q)}(L^1)\ge0$. Then $\alpha\ne0$ on $L^0\cap P_q$ and $\alpha=0$ on $L^1\cap P_q$, so $L^0\not\subseteq L^1$. In the same way $L^1\not\subseteq L^0$. So $L^0\cap L^1$ is smaller than $L^0$ and than~$L^1$, and $\deg_{N(q)}(L^0\cap L^1)\le g-1$ and $\deg_{N[q]}(L^0\cap L^1)\le g-1$. Since $\deg_{N(q)}(L^1)=g-1$ and $\deg_{N[q]}(L^0)=g-1$, the inequality \eqref{eq:degsup} shows that $L^0+L^1$ has the value $g$ for both functions.
-\end{proof}
-For every $q\in V$ we choose such a space and call it~$L_q$.
-
-\subsection{Stability}\label{sec:stab}
-\begin{lemma}\label{lem:stab}
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item $\sum_{q\in V}\dim(L_q\cap U)\le b\dim U$ for all subspaces $U\subseteq\ker\alpha$.
-\item $\sum_{q\in V}\dim L_q/(L_q\cap X)>b\dim E/X$ for all subspaces $X\subsetneq E$ with $e\in X$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-Let $0<\kappa<\frac1{N+1}$ be fixed, and let $s=\lfloor n/\dim E\rfloor$. The constants in $O(\sqrt n)$ may depend on $\fd$ in this proof.
-
-(a) Let $\cP^+=E\otimes R_{nb}+U\otimes R_{nb+s}$. Since $\alpha=0$ on $U$, we have $\alpha(\cP^+)\subseteq R_{nb}$. Let $F^+=F_n[\cP^+]$. The space of the pairs $(h,w)$ in the definition of $F^+$ contains the corresponding space for $F_n(\fd)$, and the quotient has dimension at most $\dim\cP^+-\dim E\otimes R_{nb}=s\dim U$. So
+Let $s^\lambda$ be a monomial in the variables $s_u$ with $u\in V$ that has total degree at most $k+1$ and contains~$s_v$, and let $S_\lambda$ be the set of all $u$ for which $s_u$ occurs in it. Then $v\in S_\lambda$ and $|S_\lambda|\le k+1$, so the series $\Theta_{S_\lambda}$ is defined. Let $\mu_\lambda(x)\in K$ be the coefficient of $s^\lambda$ in~$\Theta_{S_\lambda}$. By~(i) it is also the coefficient of $s^\lambda$ in $\Theta_S$ for every $S$ that contains~$S_\lambda$. Let
 \[
-\dim F^+\le\dim F_n(\fd)+s\dim U=n\,f(\fd)+s\dim U+O(\sqrt n).
+\Theta(x;s)=\sum_\lambda\mu_\lambda(x)\,s^\lambda
 \]
-Let $S\in\{N(q),N[q]\}$. If $h\in\cP^+$ satisfies $h(x_{p,i})\in\tau_{S,p}P_p$ for all $p$ and $i$, then $h$ and $w=1_S\alpha(h)$ satisfy the condition in the definition of $F^+$, so $(\alpha(h),[1_S\alpha(h)])\in F^+\cap E_S$. We consider these $h$ in the space $L_q\otimes R_{nb}+(L_q\cap U)\otimes R_{nb+s}$ of dimension $nb\dim L_q+s\dim(L_q\cap U)$. There are $n\sum_p\dim L_q/(L_q\cap\tau_{S,p}P_p)$ linear conditions, so the space of these $h$ has dimension at least $n\deg_S(L_q)+s\dim(L_q\cap U)$. The elements $h$ with $\alpha(h)=0$ belong to $\ker\alpha\otimes R_{nb+s}$ and satisfy $h(x_{p,i})\in P_p$. By Lemma~\ref{lem:count} with $k=nb+s\le nN$ they form a space of dimension at most
-\[
-\max_{L\subseteq\ker\alpha}\bigl(n\deg(L)+s\dim L\bigr)+O(\sqrt n).
-\]
-By Lemma~\ref{lem:reduced}(ii) and $s\dim E\le n$ this maximum is~$0$. Since $\deg_S(L_q)=g_S(\fd)$, we get
-\[
-\dim(F^+\cap E_S)\ge n\,g_S(\fd)+s\dim(L_q\cap U)-O(\sqrt n).
-\]
-Altogether we get
-\[
-\varepsilon_\kappa(F^+)\ge n\bigl(M-\kappa f(\fd)\bigr)+s\Bigl(2\sum_q\dim(L_q\cap U)-(2b+\kappa)\dim U\Bigr)-O(\sqrt n).
-\]
-By \eqref{eq:key} the number in the large brackets is at most~$0$. This is true for all $\kappa$ with $0<\kappa<\frac1{N+1}$, and (a) follows.
-
-(b) Let $\cP^-=X\otimes R_{nb}+E\otimes R_{nb-s}$ and $F^-=F_n[\cP^-]$. Let $S\in\{N(q),N[q]\}$. As in (a), we consider the elements $h$ of $(L_q\cap X)\otimes R_{nb}+L_q\otimes R_{nb-s}$ with $h(x_{p,i})\in\tau_{S,p}P_p$ for all $p$ and~$i$. They form a space of dimension at least $n\deg_S(L_q)-s\dim L_q/(L_q\cap X)$, and they are mapped to elements $(\alpha(h),[1_S\alpha(h)])$ of $F^-\cap E_S$. The elements $h$ with $\alpha(h)=0$ belong to the space $Z$ from the proof of Lemma~\ref{lem:dims}, whose dimension is $O(\sqrt n)$ because of $z(\fd)=0$. So
-\[
-\dim(F^-\cap E_S)\ge n\,g_S(\fd)-s\dim L_q/(L_q\cap X)-O(\sqrt n).
-\]
-Now we estimate $\dim F^-$ from above. For a subspace $\cP$ of $E\otimes R_{nb}$ let $\hat H(\cP)$ be the space of all $h\in\cP$ with $h(x_{p,i})\in\hat P_p$ for all $p$ and~$i$. These are $\nu=n\sum_p\dim E/\hat P_p$ linear conditions. We claim that
-\begin{equation}\label{eq:independent}
-\dim\hat H(\cP)=\dim\cP-\nu+O(\sqrt n)\qquad\text{if }E\otimes R_{nb-s}\subseteq\cP\subseteq E\otimes R_{nb}.
+be the sum over all these monomials. By~(ii) every monomial in $\Theta_S$ contains~$s_v$. So for every $S$ the series $\Theta_S$ and the polynomial $\Theta(x;s)$ with $s_u=0$ for $u\notin S$ have the same terms of degree at most $k+1$. By (iv) we have $\mu_\lambda(x+\varepsilon)=\mu_\lambda(x)$ for all~$\lambda$. We claim that
+\begin{equation}\label{eq:theta}
+\Theta(x;s)+\Theta(x+s;s)=s_v^{k+1}\delta^2+\text{terms of degree larger than }k+1,
 \end{equation}
-It is clear that the left-hand side is at least $\dim\cP-\nu$, and the rank of the conditions does not decrease if $\cP$ gets larger. So it is enough to prove \eqref{eq:independent} for $\cP=E\otimes R_{nb-s}$. By Lemma~\ref{lem:count} with $k=nb-s$ we have
-\[
-\dim\hat H(E\otimes R_{nb-s})=\max_{L\subseteq E}\Bigl((nb-s)\dim L-n\sum_p\dim L/(L\cap\hat P_p)\Bigr)+O(\sqrt n).
-\]
-If $e\notin L$ and we replace $L$ by $L+\br e$, then the sum does not change and $\dim L$ increases. So we may assume that $e\in L$. Then the number in the brackets is $n\deg(L)-s\dim L+n\,|\{p:e\notin P_p\}|$. By Lemma~\ref{lem:reduced}(iii) and $s\dim E\le n$ it is largest for $L=E$. For $L=E$ it is $(nb-s)\dim E-\nu$, and this proves~\eqref{eq:independent}.
+where $x+s$ is the system $(x_u+s_u)_{u\in V}$ and the left-hand side is a power series in the variables~$s_u$. A coefficient $\mu_\lambda(x+s)$ is a power series in the variables $s_u$ with constant term $\mu_\lambda(x)$, because its denominator is not $0$ if all $s_u$ are~$0$. So the substitution $x\mapsto x+s$ does not decrease the degree of a term in the variables~$s_u$, and it is compatible with putting some of these variables equal to~$0$. The left-hand side is divisible by~$s_v$. Consider a monomial of degree at most $k+1$ that contains~$s_v$, and let $S$ be the set of all $u$ for which $s_u$ occurs in it. Then $|S|\le k+1$. We put all other variables equal to~$0$. Let $\Theta^\circ(x;s)$ be the sum of the terms $\mu_\lambda(x)\,s^\lambda$ of $\Theta(x;s)$ in which only variables $s_u$ with $u\in S$ occur. Then the left-hand side becomes $\Theta^\circ(x;s)+\Theta^\circ(x+s;s)$. Here $x+s$ is the system with $s_u=0$ for $u\notin S$, as in~(iii). We have seen that $\Theta_S$ and $\Theta^\circ$ have the same terms of degree at most $k+1$. So $\Theta_S=\Theta^\circ+R$ with a power series $R$ whose terms all have degree larger than $k+1$. This is also true for $R$ after the substitution, because the substitution does not decrease the degree of a term. Hence $\Theta^\circ(x;s)+\Theta^\circ(x+s;s)$ and $\Theta_S(x;s)+\Theta_S(x+s;s)$ have the same terms of degree at most $k+1$, and by~(iii) the coefficient of our monomial is $\delta^2$ for $s_v^{k+1}$ and $0$ for every other one.
 
-Let $Y$ be the space from the proof of Lemma~\ref{lem:dims}, and let $Y^-$ be the space of the pairs $(h,w)$ in the definition of~$F^-$. As in~\eqref{eq:pairs}, their dimensions are $n\,|\{p:e\in P_p\}|+\dim\hat H(\cP)$ for $\cP=E\otimes R_{nb}$ and for $\cP=\cP^-$. Since $\dim\cP^-=nb\dim E-s\dim E/X$, \eqref{eq:independent} and \eqref{eq:dimY} give
-\[
-\dim Y^-=\dim Y-s\dim E/X+O(\sqrt n)=n\deg(E)+nN-s\dim E/X+O(\sqrt n).
-\]
-The space $Y^-$ contains the pairs $(ue,u)$ with $u\in R_{nb}$, because $e\in X$ and $ue+ue=0$. They are mapped to $(\alpha(ue),[u])=0$. So
-\[
-\dim F^-\le\dim Y^--nb=n\,f(\fd)-s\dim E/X+O(\sqrt n).
-\]
-Altogether we get
-\[
-\varepsilon_\kappa(F^-)\ge n\bigl(M-\kappa f(\fd)\bigr)+s\Bigl((2b+\kappa)\dim E/X-2\sum_q\dim L_q/(L_q\cap X)\Bigr)-O(\sqrt n).
-\]
-By \eqref{eq:key} we have $2\sum_q\dim L_q/(L_q\cap X)\ge(2b+\kappa)\dim E/X>2b\dim E/X$.
-\end{proof}
+Now we put $s_u=\varepsilon$ for all $u\in V$ in~\eqref{eq:theta}. Since $\mu_\lambda(x+\varepsilon)=\mu_\lambda(x)$, the two terms on the left-hand side become equal, and their sum is~$0$. On the right-hand side the coefficient of $\varepsilon^{k+1}$ is~$\delta^2$. Hence $\delta=0$ and $h(x_v,x_v)=0$.
 
-\subsection{The dual datum}\label{sec:dual}
-For a subspace $L\subseteq E$ let $L^\perp\subseteq E^*$ be the space of the linear forms that are zero on~$L$, and let $R_p=P_p^\perp$. We regard $e$ as a linear form on $E^*$. Let
-\[
-\fd^*=\bigl(E^*,\ \alpha,\ e,\ (L_q^\perp)_{q\in V}\bigr).
-\]
-So $\alpha\in E^*$ plays the role of $e$, and $\xi\mapsto\xi(e)$ plays the role of~$\alpha$. This is a datum, because $\alpha(e)=0$. The corresponding map is $\tau^*(\xi)=\xi+\xi(e)\alpha=\xi\circ\tau$. We write $\deg^*_S$ for its degrees.
-\begin{lemma}\label{lem:dual}
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item $\deg^*(Y)<0$ for all subspaces $0\ne Y\subseteq E^*$ with $\xi(e)=0$ for all $\xi\in Y$.
-\item $\Psi(\fd^*)=M$ and $z(\fd^*)=0$. For every $p\in V$ the space $\tau^*R_p$ is a maximizer of both $\deg^*_{N(p)}$ and $\deg^*_{N[p]}$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-For $\epsilon\in\{0,1\}$ let $\rk_\epsilon(L,R_p)$ be the rank of the pairing $(l,\rho)\mapsto\rho(\tau^\epsilon l)$ between $L\subseteq E$ and~$R_p$. The elements $l\in L$ with $\rho(\tau^\epsilon l)=0$ for all $\rho\in R_p$ are the elements of $L\cap\tau^\epsilon P_p$. So $\dim(L\cap\tau^\epsilon P_p)=\dim L-\rk_\epsilon(L,R_p)$, and with $1_S(p)=1$ for $p\in S$ and $1_S(p)=0$ for $p\notin S$ we have
-\begin{equation}\label{eq:degrank}
-\deg_S(L)=b\dim L-\sum_{p\in V}\rk_{1_S(p)}(L,R_p).
-\end{equation}
-In the same way $\deg^*_S(Y)$ is $b\dim Y$ minus the sum over $q\in V$ of the ranks of the pairings $(\eta,l)\mapsto\eta(\tau^{1_S(q)}l)$ between $Y$ and~$L_q$, since $(L_q^\perp)^\perp=L_q$.
-
-(a) Let $X\subseteq E$ be the space on which all elements of $Y$ are zero. Then $e\in X\ne E$ and $\dim E/X=\dim Y$, and the rank of the pairing between $Y$ and $L_q$ is $\dim L_q/(L_q\cap X)$. So $\deg^*(Y)=b\dim E/X-\sum_q\dim L_q/(L_q\cap X)<0$ by Lemma~\ref{lem:stab}(b).
-
-(b) By (a) we have $z(\fd^*)=0$. Let $Y\subseteq E^*$ be a subspace with $\alpha\in Y$, and let $U$ be the space on which all elements of $Y$ are zero. Then $U\subseteq\ker\alpha$, and
-\begin{align*}
-\deg^*(E^*)-\deg^*(Y)&=b\dim E-\sum_q\dim L_q-b(\dim E-\dim U)+\sum_q\dim L_q/(L_q\cap U)\\
-&=b\dim U-\sum_q\dim(L_q\cap U).
-\end{align*}
-This is at least $0$ by Lemma~\ref{lem:stab}(a). So
-\begin{equation}\label{eq:fdual}
-f(\fd^*)=\deg^*(E^*)+r=b\dim E-\sum_{q\in V}\dim L_q+r.
-\end{equation}
-By Lemma~\ref{lem:reduced} and \eqref{eq:degrank} with $S=\emptyset$ and $L=E$ we have
-\begin{equation}\label{eq:fprimal}
-f(\fd)=\deg(E)+r=b\dim E-\sum_{p\in V}\dim R_p+r.
-\end{equation}
-
-Let $p\in V$ and $Y_p=\tau^*R_p=\{\rho\circ\tau:\rho\in R_p\}$. For $\eta=\rho\circ\tau$ we have $\eta(\tau^\epsilon l)=\rho(\tau^{1+\epsilon}l)$. So for a row $S\in\{N(p),N[p]\}$ the rank for $q$ in $\deg^*_S(Y_p)$ is $\rk_{1+1_S(q)}(L_q,R_p)$, where the index is taken modulo~$2$. Let $q\ne p$. Then $1_S(q)=1$ if and only if $q\to p$. Since $T$ is a tournament, this means that $1+1_S(q)=1$ if and only if $p\to q$, that is, if and only if $p$ belongs to $N(q)$ and to $N[q]$. For $q=p$ the index is $1$ for $S=N(p)$ and $0$ for $S=N[p]$. We compare this with $\deg_{S'}(L_q)$ for $S'\in\{N(q),N[q]\}$ in \eqref{eq:degrank}. For $p\ne q$ the ranks are the same, and for $p=q$ the index is $0$ for $S'=N(q)$ and $1$ for $S'=N[q]$. Therefore
-\begin{align*}
-\sum_{p\in V}\ \sum_{S\in\{N(p),N[p]\}}\deg^*_S(Y_p)&=2b\sum_{p\in V}\dim R_p-\varrho,\\
-\sum_{S\in\cR}g_S(\fd)=\sum_{q\in V}\ \sum_{S'\in\{N(q),N[q]\}}\deg_{S'}(L_q)&=2b\sum_{q\in V}\dim L_q-\varrho
-\end{align*}
-with the same number~$\varrho$. Because of $z(\fd^*)=0$ the first sum is at most $\sum_{S\in\cR}g_S(\fd^*)$. With \eqref{eq:fdual} and \eqref{eq:fprimal} we get
-\[
-\Psi(\fd^*)\ge2b\sum_p\dim R_p-\varrho-2b\Bigl(b\dim E-\sum_q\dim L_q+r\Bigr)=\Psi(\fd)=M.
-\]
-Since $M$ is the maximum, equality holds, and every $Y_p$ is a maximizer for $S=N(p)$ and for $S=N[p]$.
-\end{proof}
-
-\subsection{The end of the proof}\label{sec:end}
-\paragraph{A bilinear form.} By Lemma~\ref{lem:lattice} we have $\Psi(\fd\sqcap\fd^*)+\Psi(\fd\sqcup\fd^*)\ge2M$. Both numbers are at most~$M$. So $\Psi(\fd\sqcap\fd^*)=M$, and $f(\fd\sqcap\fd^*)\ge f(\fd)$ by the choice of~$\fd$. The space of the datum $\fd\sqcap\fd^*$ is $E^\sqcap=\{(x,\xi)\in E\oplus E^*:\alpha(x)=\xi(e)\}$. Let $X\subseteq E^\sqcap$ be a subspace that contains $(e,\alpha)$ and has the largest degree $\deg^\sqcap(X)$ under this condition. Then
-\[
-\deg^\sqcap(X)=f(\fd\sqcap\fd^*)-r+z(\fd\sqcap\fd^*)\ge f(\fd)-r=\deg(E).
-\]
-Let $X_1\subseteq E$ be the projection of $X$ to $E$, and let $Y=\{\xi\in E^*:(0,\xi)\in X\}$. Then $e\in X_1$, and $\xi(e)=\alpha(0)=0$ for all $\xi\in Y$. We have $\dim X=\dim X_1+\dim Y$ and
-\begin{equation}\label{eq:split}
-\dim\bigl(X\cap(P_p\oplus L_p^\perp)\bigr)\le\dim(X_1\cap P_p)+\dim(Y\cap L_p^\perp).
-\end{equation}
-So $\deg^\sqcap(X)\le\deg(X_1)+\deg^*(Y)\le\deg(E)$ by Lemma~\ref{lem:reduced}(iii) and Lemma~\ref{lem:dual}(a). Hence equality holds everywhere. Then $X_1=E$ and $Y=0$ by the same lemmas, and there is equality in \eqref{eq:split} for every~$p$. So $X$ is the graph of a linear map $\iota\colon E\to E^*$, and $\iota(e)=\alpha$, $\iota(x)(e)=\alpha(x)$ for all $x\in E$, and $\iota(P_p)\subseteq L_p^\perp$ for all $p\in V$. For the bilinear form $B(x,y)=\iota(x)(y)$ on $E$ this means
-\begin{equation}\label{eq:form}
-B(e,y)=\alpha(y),\qquad B(x,e)=\alpha(x),\qquad B(x,l)=0\quad\text{for }x\in P_p,\ l\in L_p,\ p\in V.
-\end{equation}
-
-\paragraph{A second property.} We show that
-\begin{equation}\label{eq:second}
-B(l,x)=\alpha(l)\alpha(x)\qquad\text{for }l\in L_q,\ x\in P_q,\ q\in V.
-\end{equation}
-We have $\iota(\tau x)=\iota(x)+\alpha(x)\alpha=\tau^*(\iota(x))$ for all $x\in E$. Let $S\in\{N(q),N[q]\}$, let $L$ be the smallest maximizer of $\deg_S$, let $A=\iota(L)$, let $Y=\tau^*R_q$, and let $L''=\{l\in L:\iota(l)\in Y\}$. Then $\iota$ gives an isomorphism between $L/L''$ and $A/(A\cap Y)$. It maps the image of $L\cap\tau_{S,p}P_p$ into the image of $A\cap\tau^*_{S,p}L_p^\perp$, where $\tau^*_{S,p}$ is $\tau^*$ for $p\in S$ and the identity for $p\notin S$. So
-\[
-\deg_S(L)-\deg_S(L'')\le\deg^*_S(A)-\deg^*_S(A\cap Y)\le\deg^*_S(A+Y)-\deg^*_S(Y)\le0
-\]
-by \eqref{eq:degsup} for $\fd^*$ and because $Y$ is a maximizer of $\deg^*_S$ by Lemma~\ref{lem:dual}(b). So $L''$ is a maximizer, too, and $L''=L$ by the choice of~$L$. This means that $\iota(L)\subseteq\tau^*R_q$. By Lemma~\ref{lem:common} the space $L_q$ is contained in the sum of the smallest maximizers for $N(q)$ and for~$N[q]$. So $\iota(L_q)\subseteq\tau^*R_q$. For $l\in L_q$ the linear form $\tau^*\iota(l)=\iota(l)+\alpha(l)\alpha$ therefore belongs to $R_q=P_q^\perp$, and this is~\eqref{eq:second}.
-
-\paragraph{Uniqueness.} Let $B'(x,y)=B(y,x)+\alpha(x)\alpha(y)$. By \eqref{eq:form} and \eqref{eq:second} the form $B'$ also satisfies \eqref{eq:form}: we have $B'(e,y)=B(y,e)=\alpha(y)$ and $B'(x,e)=B(e,x)=\alpha(x)$ because of $\alpha(e)=0$, and $B'(x,l)=B(l,x)+\alpha(x)\alpha(l)=0$ for $x\in P_p$ and $l\in L_p$. Let $\delta\colon E\to E^*$ be the linear map $\delta(x)=B(x,\cdot)+B'(x,\cdot)$, let $X=\ker\delta$ and $Y=\im\delta$. By \eqref{eq:form} for $B$ and $B'$ we have $e\in X$, $\xi(e)=0$ for all $\xi\in Y$, and $\delta(P_p)\subseteq L_p^\perp$. So $\dim P_p-\dim(P_p\cap X)=\dim\delta(P_p)\le\dim(Y\cap L_p^\perp)$ and $\dim E-\dim X=\dim Y$, and therefore
-\[
-\deg(E)-\deg(X)\le\deg^*(Y).
-\]
-If $\delta\ne0$, the left-hand side is positive by Lemma~\ref{lem:reduced}(iii), and the right-hand side is negative by Lemma~\ref{lem:dual}(a). So $\delta=0$, that is,
-\begin{equation}\label{eq:symmetry}
-B(x,y)+B(y,x)=\alpha(x)\alpha(y)\qquad\text{for all }x,y\in E.
-\end{equation}
-For $y=x$ the left-hand side is $0$ in characteristic~$2$. So $\alpha(x)^2=0$ for all $x\in E$, and $\alpha=0$. This contradicts Lemma~\ref{lem:reduced}(i). Hence $M=0$, and Theorem~\ref{thm:semistable} follows from Lemma~\ref{cor:max}.\qed
+\paragraph{End of the proof.} The polynomial $h(X,X)$ has degree at most $a+b-2<N$, and it is zero at the $N$ elements $x_v$ for $v\in V$. So $h(X,X)=0$, a contradiction. This proves Theorem~\ref{thm:D}.\qed
 
 \begin{remark}
-If the pattern of the rows is symmetric, that is, if $T$ is replaced by a graph, the same arguments work with $Y_p=R_p$ in Lemma~\ref{lem:dual}. Then \eqref{eq:symmetry} becomes $B(x,y)=B(y,x)$, and there is no contradiction. Indeed the theorem does not hold for all graphs. For the graph without edges the rows are $N$ times the empty set and the $N$ sets with one element, and for $F=E_\emptyset$ we have $\sum_{S\in\cR}\dim(F\cap E_S)-2b\dim F=n\bigl(2b(N-b)-N\bigr)$, which is positive for $N\ge3$.
+We have used that $T$ is a tournament only in the proof of Lemma~\ref{lem:G}(b) and for the symmetry of~$\Phi$. The theorem is also true if we replace the sum over all arcs by the sum over all pairs $(p,q)$ with $p\ne q$ and multiply the terms by weights $\rho_{pq}$ with $\rho_{pq}+\rho_{qp}=1$ from a field $F$ of characteristic~$2$, if the variables $x_p$ are algebraically independent over~$F$ (then $K_0$ is generated by $F$ and the sums $x_p+x_q$). Besides the notation, the characteristic is used in~(iii), where the substitution exchanges $x$ and~$y$, and in the case $k=0$ and in the last step, where two equal terms cancel.
 \end{remark}
 
-\section{From tournaments to pairs of edges}\label{sec:cross}
-In this section $G$ is a bipartite graph whose classes $V_1$ and $V_2$ have $m_1$ and $m_2$ vertices, and $\Gamma$ is the set of its $e$ edges. For $f\in\Gamma$ let $a(f)\in V_1$ and $b(f)\in V_2$ be the endpoints of~$f$. We call $a(f)$ the \emph{tail} and $b(f)$ the \emph{head} of~$f$. For a vertex $x$ let $d_x$ be its degree. For a statement $A$ let $[A]=1$ if $A$ is true, and $[A]=0$ otherwise.
-
-\subsection{Crossing matrices}\label{sec:matrix}
-We call a matrix $J=(J(f,g))_{f,g\in\Gamma}$ over the field $\F$ a \emph{crossing matrix} of $G$ if it has the following two properties.
-\begin{enumerate}[label=\textup{(J\arabic*)},nosep]
-\item There are numbers $\rho(u,f),\rho'(u,f)\in\F$ for all vertices $u$ and all edges $f$ such that
-\[
-J(f,g)=\rho(a(f),g)+\rho(b(f),g)+\rho'(a(g),f)+\rho'(b(g),f)\qquad\text{for all }f,g\in\Gamma .
-\]
-\item $J(f,g)+J(g,f)=1$ for any two different edges $f$ and $g$ with $a(f)=a(g)$.
-\end{enumerate}
-Let $w(J)$ be the number of ordered pairs $(f,g)$ of independent edges with $J(f,g)=1$.
-\begin{lemma}\label{lem:drawing}
-For every drawing $D$ of $G$ there is a crossing matrix $J$ of $G$ with $w(J)=2w(D)$.
-\end{lemma}
-\begin{proof}
-We may assume that the edges are polygonal arcs: the vertices, the crossings and the arcs between them form a plane graph, possibly with parallel edges, and there is a homeomorphism of the plane that maps it to a plane graph with polygonal edges. (The formal proof does not use this step, see Section~\ref{sec:lean}.) We may also assume that the drawing is in general position. We write $u\in f$ if $u$ is an endpoint of~$f$. For every vertex $u$ let $r_u$ be the vertical ray that starts at $u$ and goes upwards. Let $\rho(u,f)$ be the number of crossings of $r_u$ and $f$ modulo~$2$ if $u\notin f$, and $\rho(u,f)=0$ if $u\in f$. For two vertices let $\varepsilon(u',u)=1$ if $u'$ is to the left of~$u$, and $\varepsilon(u',u)=0$ otherwise. We put
-\[
-J(f,g)=\sum_{u\in f}\rho(u,g)+\sum_{u'\in g}\rho(u',f)+\sum_{u\in f,\,u'\in g}\varepsilon(u',u),\qquad\rho'(u',f)=\rho(u',f)+\sum_{u\in f}\varepsilon(u',u).
-\]
-Then (J1) holds. The first two sums are the same for $J(f,g)$ and $J(g,f)$. So $J(f,g)+J(g,f)$ is the number of pairs of distinct vertices $u\in f$, $u'\in g$ modulo~$2$. If $f$ and $g$ have exactly one common endpoint, there are three such pairs. This proves~(J2).
-
-Now let $f$ and $g$ be independent. We show that $J(f,g)=1$ if and only if $f$ and $g$ cross an odd number of times. Then $w(J)=2w(D)$. We extend $f$ to a closed curve: we add the parts of the rays from its two endpoints up to a horizontal line above the drawing, and a half-circle above this line. We do the same with~$g$. The two closed curves cross an even number of times. The first two sums in $J(f,g)$ count the crossings of $g$ with the rays of $f$ and of $f$ with the rays of~$g$. The rays do not cross each other. The two half-circles cross, and then only once, if and only if exactly one endpoint of $g$ is between the endpoints of $f$ in the order from left to right, and this holds if and only if the third sum is~$1$. So the number of crossings of $f$ and $g$ is $J(f,g)$ modulo~$2$.
-\end{proof}
-The following theorem is the main result of this section.
-\begin{theorem}\label{thm:pairs}
-Let $J$ be a crossing matrix of~$G$. For all real numbers $r$ and $t$ with $0<r\le m_2$ and $t\ge\frac12$ we have
-\begin{equation}\label{eq:pairbound}
-w(J)+\frac12\sum_{x\in V_2}d_x(d_x-1)\ \ge\ (2t-1)\,r\,(e-rm_1)-2t^2r\,(m_2-r).
-\end{equation}
-In particular, for every drawing $D$ of $G$ we have
-\begin{equation}\label{eq:drawingbound}
-w(D)\ \ge\ rt\,(e-rm_1-tm_2+rt)-\frac r2\,(e-rm_1)-\frac14\sum_{x\in V_2}d_x(d_x-1).
-\end{equation}
-\end{theorem}
-The second statement follows from the first one and Lemma~\ref{lem:drawing}, because half of the right-hand side of \eqref{eq:pairbound} is $rt(e-rm_1)-\frac r2(e-rm_1)-rt^2(m_2-r)$.
-
-The idea of the proof is explained in Section~1. We define the form $\fB$ such that every edge at $v\in V_1$ gives both of its rows in the tournament at~$v$.
-
-\subsection{A rank inequality for block matrices}\label{sec:blocks}
-\begin{lemma}\label{lem:blocks}
-Let $M$ be a block matrix over a field with the blocks $M_{ij}$ for $1\le i,j\le m$, and let $u=\sum_i\rk M_{ii}$. Then
-\[
-u^2\ \le\ \rk M\cdot\sum_{i,j}\rk M_{ij},\qquad\text{and}\qquad\sum_{i\ne j}\rk M_{ij}\ \ge\ (2t-1)\,u-t^2\,\rk M\quad\text{for every real number $t$.}
-\]
-\end{lemma}
-\begin{proof}
-Let $u_i=\rk M_{ii}$ and $c=\sum_{i,j}\rk M_{ij}\ge u$. For $u=0$ both inequalities are clear, so let $u>0$. In every diagonal block we choose a nonsingular square submatrix of size~$u_i$, and we delete all other rows and columns of~$M$. The ranks of the diagonal blocks do not change, and the other ranks do not increase. So we may assume for the first inequality that every $M_{ii}$ is square and nonsingular.
-
-Let $I$ be a set of indices. For $i\in I$ let $Z_i$ be the space of all row vectors $z$ of length $u_i$ with $zM_{ij}=0$ for all $j\in I\setminus\{i\}$. Its dimension is at least $u_i-\sum_{j\in I\setminus\{i\}}\rk M_{ij}$. For $z_i\in Z_i$ the vector $\sum_{i\in I}z_i\,(M_{i1},\dots,M_{im})$ belongs to the row space of~$M$. For $j\in I$ its $j$-th block is $z_jM_{jj}$. So if this vector is~$0$, then all $z_j$ are~$0$. This shows that
-\[
-\rk M\ \ge\ \sum_{i\in I}\dim Z_i\ \ge\ \sum_{i\in I}u_i-\sum_{\substack{i,j\in I\\i\ne j}}\rk M_{ij}.
-\]
-Now let $I$ be a random set that contains every index with probability $\frac u{2c}$, independently of the other indices. The expected value of the right-hand side is at least $\frac u{2c}\cdot u-\bigl(\frac u{2c}\bigr)^2c=\frac{u^2}{4c}$. Hence $u^2\le4c\,\rk M$.
-
-It remains to remove the factor~$4$. We divide the tensor power $M^{\otimes k}$ into the blocks $M_{i_1j_1}\otimes\dots\otimes M_{i_kj_k}$. The rank is multiplicative for tensor products. So the inequality that we have proved gives $u^{2k}\le4\,c^k(\rk M)^k$ for every $k\ge1$, and therefore $u^2\le c\,\rk M$. This is the first inequality. With $\varrho=\rk M>0$ it says that $c-u\ge\frac{u^2}\varrho-u$, and $\frac{u^2}\varrho\ge2tu-t^2\varrho$ because of $(u-t\varrho)^2\ge0$. This is the second inequality.
-\end{proof}
-The first inequality also follows from an inequality of OpenAI~\cite[Lemma~2.1]{OAI}, whose proof works over every infinite field: If $U_1,\dots,U_m$ and $V_1,\dots,V_m$ are subspaces of a vector space $W$ with $U_i\cap V_i=0$ for all~$i$, then $\sum_{i,j}\dim(U_i\cap V_j)\le\bigl\lfloor\frac{m^2}4\bigr\rfloor\dim W$. In terms of ranks this gives
-\begin{equation}\label{eq:integerrank}
-\sum_{i,j}\rk M_{ij}\ \ge\ (2p+1)\,u-p(p+1)\,\rk M\qquad\text{for every integer }p\ge0,
-\end{equation}
-which is slightly stronger than Lemma~\ref{lem:blocks}. Indeed, let all $M_{ii}$ be square and nonsingular, as in the proof above, and let $\varrho=\rk M$. We write $M_{ij}=A_iB_j$, where the matrices $A_i$ have $\varrho$ columns and the matrices $B_j$ have $\varrho$ rows. Let $W$ be the space of the row vectors of length~$\varrho$, let $U_i$ be the row space of~$A_i$, and let $V_j=\{w\in W:wB_j=0\}$. Then $\dim U_i=u_i$, $\dim V_j=\varrho-u_j$, $U_i\cap V_i=0$ and $\rk M_{ij}=u_i-\dim(U_i\cap V_j)$. For $m=2p+1$ this gives \eqref{eq:integerrank}. If $m\ne2p+1$, we first add $|m-2p-1|$ pairs of subspaces, namely $(U_i,V_i)=(0,W)$ if $m<2p+1$ and $(U_i,V_i)=(W,0)$ if $m>2p+1$. The proof above is shorter. For $1\times1$ blocks, the first inequality with an additional factor $\frac14$ on the left-hand side is~\cite[Lemma~3]{GRW}.
-
-\subsection{Two groups of copies}\label{sec:copies}
-We first prove Theorem~\ref{thm:pairs} for integers $r$ with $1\le r\le m_2$. Let $n\ge1$. We take $2n$ copies $(y,\epsilon,i)$ of every vertex $y\in V_2$ for a first group, with $\epsilon\in\{0,1\}$ and $1\le i\le n$, and $n$ copies $(y,j)$ with $1\le j\le n$ for a second group. Let $\hat\Gamma=\Gamma\times\{0,1\}\times\{1,\dots,n\}$ and $\check\Gamma=\Gamma\times\{1,\dots,n\}$. An element $\hat f=(f,\epsilon,i)$ of $\hat\Gamma$ has the tail $a(f)$ and the head $(b(f),\epsilon,i)$, and an element $\check g=(g,j)$ of $\check\Gamma$ has the tail $a(g)$ and the head $(b(g),j)$. We put
-\begin{equation}\label{eq:Jprime}
-J'(\hat f,\check g)=J(f,g)+\epsilon\,[b(f)=b(g)]\ \in\F .
-\end{equation}
-
-Let $K_0$ be an algebraically closed field of characteristic~$2$. For every copy in the first group we take a variable~$t_{y,\epsilon,i}$, and for every copy in the second group a variable~$x_{y,j}$. All these variables are algebraically independent over~$K_0$. Let $K$ be an algebraically closed field that contains $K_0$ and all of them. We write $t_{\hat f}$ and $x_{\check g}$ for the variables that belong to the heads of $\hat f$ and~$\check g$. As in Section~\ref{sec:semistable}, $R_k$ is the space of the polynomials over $K$ in one variable of degree less than~$k$. For $v\in V_1$ let $X_v$ be the space of all families $\varphi=(\varphi_{\hat f})$ of polynomials $\varphi_{\hat f}\in R_{rn}$, one for every $\hat f\in\hat\Gamma$ with tail~$v$, such that
-\begin{equation}\label{eq:X}
-\sum_{\hat f}t_{\hat f}^k\,\varphi_{\hat f}=0\qquad\text{for }0\le k<2rn,
-\end{equation}
-and let $Y_v$ be the space of all families $\psi=(\psi_{\check g})$ of polynomials $\psi_{\check g}\in R_{2rn}$, one for every $\check g\in\check\Gamma$ with tail~$v$, such that
-\begin{equation}\label{eq:Y}
-\sum_{\check g}x_{\check g}^c\,\psi_{\check g}=0\qquad\text{for }0\le c<rn .
-\end{equation}
-There are $2nd_v$ elements of $\hat\Gamma$ with tail~$v$. So
-\begin{equation}\label{eq:dimX}
-\dim X_v\ \ge\ 2nd_v\cdot rn-2rn\cdot rn\ =\ 2rn^2(d_v-r).
-\end{equation}
-Let $X=\bigoplus_{v\in V_1}X_v$ and $Y=\bigoplus_{v\in V_1}Y_v$. For $\varphi\in X$ and $\psi\in Y$ let
-\begin{equation}\label{eq:B}
-\fB(\varphi,\psi)=\sum_{\hat f\in\hat\Gamma,\,\check g\in\check\Gamma}J'(\hat f,\check g)\;\varphi_{\hat f}(x_{\check g})\;\psi_{\check g}(t_{\hat f}).
-\end{equation}
-This is a bilinear form on $X\times Y$. For $v,v'\in V_1$ let $\fB_{v,v'}$ be its restriction to $X_v\times Y_{v'}$.
-\begin{lemma}\label{lem:B}
+\section{From tournaments to crossings}\label{sec:transfer}
+In this section we derive Theorem~\ref{thm:linear} from Theorem~\ref{thm:D}. We use the transfer theorem of Nie~\cite[Theorem~2.1]{Ni}. For integers $d\ge3$ and $A,B\ge1$ with $A+B+1=d$ we say that \emph{the test holds on $Q_{A,B}$} if the form $\Phi$ of every tournament on a set with $d$ elements is nonsingular on~$Q_{A,B}$. In this language the transfer theorem says the following.
 \begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item $\rk\fB\le4rn^2(m_2-r)$.
-\item $\sum_{v\ne v'}\rk\fB_{v,v'}\le n^2\bigl(2w(J)+\sum_{x\in V_2}d_x(d_x-1)\bigr)$, where the sum on the left extends over all ordered pairs of different vertices $v,v'\in V_1$.
+\item Let $G$ be a graph with $n$ vertices, and let $r$ be an integer with $2\le r<n$. Suppose that every vertex has degree at least $r+2$, and that for every degree $d$ of a vertex of $G$ the test holds on $Q_{r-1,\,d-r}$ or on $Q_{r,\,d-r-1}$. Then~\eqref{eq:main} holds.
+\item Let $G$ be a bipartite graph whose classes have $m$ and $n$ vertices, and let $p,q\ge1$ be integers with $p<m$ or $q<n$. Suppose that the test holds on $Q_{q,\,d-q-1}$ for every number $d\ge q+2$ that is the degree of a vertex in the class with $m$ vertices. Then~\eqref{eq:mainbip} holds. There is no condition for the vertices of the other class.
 \end{enumerate}
-\end{lemma}
-\begin{proof}
-(a) For $\varphi\in X$ and a copy $h$ in the first group let $\sigma_h(\varphi)\in R_{rn}$ be the sum of $\varphi_{\hat f}$ over all $\hat f$ with head~$h$. Let $X^0$ be the space of all $\varphi\in X$ with $\sigma_h(\varphi)=0$ for all~$h$. The variable $t_{\hat f}$ depends only on the head of~$\hat f$. We write $t_h$ for it if this head is~$h$. If we add the equations \eqref{eq:X} for all $v\in V_1$, we get $\sum_ht_h^k\,\sigma_h(\varphi)=0$ for $0\le k<2rn$. These are $2rn$ equations for $2nm_2\ge2rn$ polynomials with $rn$ coefficients, and they are independent, because the variables $t_h$ are distinct. Hence $\dim X-\dim X^0\le(2nm_2-2rn)\,rn=2rn^2(m_2-r)$. In the same way let $Y^0$ be the space of all $\psi\in Y$ such that for every copy in the second group the sum of $\psi_{\check g}$ over all $\check g$ with this head is~$0$. By \eqref{eq:Y} the sums for the $nm_2$ copies satisfy $rn$ independent equations, so $\dim Y-\dim Y^0\le(nm_2-rn)\cdot2rn=2rn^2(m_2-r)$. We show that $\fB(\varphi,\psi)=0$ for $\varphi\in X^0$ and $\psi\in Y^0$. Then the rank of $\fB$ is at most $\dim X-\dim X^0+\dim Y-\dim Y^0$, and this proves~(a).
+In~\cite{Ni} the spaces are described by the largest degrees that are allowed: the statement $\mathsf D_d(A',B')$ there, for integers $A',B'\ge0$ with $A'+B'=d-3$, is our test on $Q_{A'+1,\,B'+1}$, and the classes with $m$ and $n$ vertices are the classes with $m_1$ and $m_2$ vertices there. The forms in~\cite{Ni} are defined over a field of rational functions with one variable for every vertex of~$G$. This makes no difference, because the matrix of $\Phi$ for the basis of the monomials has entries in $\F(x_p:p\in V)$.
+\begin{proof}[Proof of Theorem~\ref{thm:linear}]
+By Theorem~\ref{thm:D} all tests hold. So~(b) follows from the transfer theorem if $p,q\ge1$, and for $pq=0$ the right-hand side of~\eqref{eq:mainbip} is~$0$. In~(a) the right-hand side is $0$ for $r=1$. Let $r\ge2$. As in~\cite{Ni} we delete vertices of degree at most $r+1$, one after the other, until there is no such vertex or only $r+1$ vertices remain. If we delete a vertex of degree $d\le r+1$, the right-hand side of~\eqref{eq:main} increases by $\binom r2(r+1-d)\ge0$, and the independent odd crossing number does not increase. At the end we have a graph $G'$ with $n'\ge r+1$ vertices. If $n'=r+1$, then $G'$ has at most $\binom{r+1}2$ edges, and the right-hand side of~\eqref{eq:main} for $G'$ is at most $\binom r2\bigl(\binom{r+1}2-(r+1)^2+\binom{r+2}2\bigr)=0$. Otherwise $r<n'$ and every vertex of $G'$ has degree at least $r+2$, and~\eqref{eq:main} holds for $G'$ by the transfer theorem.
+\end{proof}
+We do not repeat the proof of the transfer theorem. A complete proof for drawings on arbitrary closed surfaces, which follows~\cite{Ni}, is given in~\cite[Section~4]{HS}.
 
-Let $\varphi_{\hat f,c}$ and $\psi_{\check g,k}$ be the coefficients of $\varphi_{\hat f}$ and~$\psi_{\check g}$. Then
+\section{Proofs of the corollaries}\label{sec:cor}
+The proofs of Corollaries~2, 4 and~6 in~\cite[Section~4]{H} use only the inequalities of Theorems~1 and~3 there and the fact that a drawing with at most $k$ crossings on every edge has at most $\frac{ke}2$ crossings. So with Theorem~\ref{thm:linear} they prove Corollaries~\ref{cor:cubic}, \ref{cor:constant}(a), \ref{cor:constant}(b) and~\ref{cor:few}. We recall the main steps, and we prove Corollary~\ref{cor:constant}(c).
+\begin{proof}[Proof of Corollaries~\ref{cor:cubic}, \ref{cor:constant} and~\ref{cor:few}]
+For Corollary~\ref{cor:cubic}(a) let $x=\frac en$, let $r$ be the integer part of~$\frac{2x}3$, and let $u=\frac{2x}3-r$. Then $2\le r\le x<n$. By~\eqref{eq:main} we have $\iocr(G)\ge n\binom r2(x-r-1)$, and
 \[
-\fB(\varphi,\psi)=\sum_{c<rn}\ \sum_{k<2rn}\ \sum_{\hat f,\check g}J'(\hat f,\check g)\,\alpha(\hat f)\,\beta(\check g),\qquad\alpha(\hat f)=t_{\hat f}^k\varphi_{\hat f,c},\quad\beta(\check g)=x_{\check g}^c\psi_{\check g,k}.
+\binom r2(x-r-1)\ =\ \frac{x(x-3)(2x-3)}{27}+\frac{u(1-u)(3r+u-2)}4\ \ge\ \frac{x(x-3)(2x-3)}{27} .
 \]
-We fix $c$ and~$k$. The sum of $\alpha(\hat f)$ over all $\hat f$ with the same tail is~$0$ by~\eqref{eq:X}. The sum over all $\hat f$ with the same head is also~$0$, because $\varphi\in X^0$ and $t_{\hat f}$ depends only on the head. The same is true for~$\beta$. By (J1) we have
-\[
-J'(\hat f,\check g)=\rho(a(f),g)+\rho(b(f),g)+\rho'(a(g),f)+\rho'(b(g),f)+\epsilon\,[b(f)=b(g)].
-\]
-For fixed $\check g$ the first two terms and the last one depend only on the tail of $\hat f$ or only on its head. So the sum over $\hat f$ gives $0$ for each of these terms. For fixed $\hat f$ the other two terms depend only on the tail of $\check g$ or only on its head, and here the sum over $\check g$ gives~$0$.
+For (b) we may assume that $e>2N$. Let $m\le n$ be the numbers of vertices of the two classes, and let $y=\frac eN-1>1$. If $\frac{2y}3$ has distance at most $\frac13$ from an integer~$p$, we use~\eqref{eq:mainbip} with $q=p$. Otherwise it has distance at most $\frac16$ from $p+\frac12$ for an integer~$p$, and we use~\eqref{eq:mainbip} with $q=p+1$. For (c) let $e'=e-m-n$. We use~\eqref{eq:mainbip} for integers $p$ and $q$ with $|pn-\frac{e'}3|\le\frac n2$ and $|qm-\frac{e'}3|\le\frac m2$.
 
-(b) Let $v\ne v'$. Every pair $(\hat f,\check g)$ with the tails $v$ and $v'$ and with $J'(\hat f,\check g)=1$ contributes a form of rank at most $1$ to~$\fB_{v,v'}$. We count these pairs for all $v\ne v'$ together. Let $f,g\in\Gamma$ with $a(f)\ne a(g)$. If $b(f)\ne b(g)$, then $f$ and $g$ are independent and $J'(\hat f,\check g)=J(f,g)$. So each of the $w(J)$ pairs $(f,g)$ with $J(f,g)=1$ gives $2n^2$ pairs $(\hat f,\check g)$. If $b(f)=b(g)$, then $J'(\hat f,\check g)=J(f,g)+\epsilon$ is $1$ for exactly one~$\epsilon$. So each of these $\sum_{x\in V_2}d_x(d_x-1)$ pairs $(f,g)$ gives $n^2$ pairs $(\hat f,\check g)$.
+The bounds in Corollary~\ref{cor:cubic}(a) and~(b) are $\frac1{27}{\bigl(1-\frac3x\bigr)}{\bigl(2-\frac3x\bigr)}\frac{e^3}{n^2}$ with $x=\frac en\ge3$ and $\frac1{27}{\bigl(1-\frac2x\bigr)}{\bigl(2-\frac1x\bigr)}^2\frac{e^3}{N^2}$ with $x=\frac eN\ge2$. For $x\ge3$ and for $x\ge2$, respectively, these constants increase with $x$, and they tend to $\frac2{27}$ and~$\frac4{27}$. This gives Corollary~\ref{cor:constant}(a) and~(b), and for $c=C$ the constant in~(a) is~$k$. For~(c) we may assume that $C\ge2$. Let $M=\max(m,n)$ and $t=\frac Me\le\frac12$. By Corollary~\ref{cor:cubic}(c) we have $\iocr(G)\ge\frac{e^3}{27mn}\bigl(1-6t-\frac{27}4t^2-\frac{27}4t^3\bigr)$. Since $t\le\frac1C$ and $27k<1$, the last factor is at least $27k$ if $C$ is sufficiently large.
+
+For the drawing $D$ in Corollary~\ref{cor:few} we have $w(D)\le\frac{ke}2$, and so $\iocr(G)\le\frac{ke}2$. We may assume that $n\ge1$. Let $x=\frac en$. If $x>3$, Corollary~\ref{cor:cubic}(a) gives $(x-3)(2x-3)\le\frac{27}2k$, that is, $(4x-9)^2\le108k+9$. If $G$ is bipartite and $x>2$, Corollary~\ref{cor:cubic}(b) and $(2x-1)^2\ge4x(x-1)$ give $4(x-2)(x-1)\le\frac{27}2k$, that is, $(2x-3)^2\le\frac{27}2k+1$.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:chrom}]
+The proof of Corollary~14 in~\cite[Section~6]{H} uses only \eqref{eq:main} and the fact that the crossing number does not increase if we delete a vertex. Both are true for the independent odd crossing number.
 \end{proof}
 
-\subsection{One star}\label{sec:star}
-\begin{proposition}\label{prop:star}
-For every $v\in V_1$ there are numbers $\varepsilon_n\ge0$ with $\varepsilon_n\to0$ for $n\to\infty$ such that $\rk\fB_{v,v}\ge n^2\bigl(2r(d_v-r)-\varepsilon_n\bigr)$.
-\end{proposition}
-\begin{proof}
-For $d_v\le r$ there is nothing to show. So let $d=d_v>r$, and let $\Gamma_v$ be the set of the $d$ edges $f$ with $a(f)=v$. In this proof $\hat f$ and $\check g$ always have the tail~$v$. By (J2) there is a tournament on the set $\Gamma_v$ that contains the arc $g\to f$ if and only if $J(f,g)=1$, for $f\ne g$. We use the notation of Section~\ref{sec:semistable} for the set $V=\Gamma_v$ with $N=d$ elements, for this tournament, with $r$ in place of $b$ (so the number $r=N-b$ of Section~\ref{sec:semistable} is $d-r$ here), and with the variable $x_{b(g),j}$ in place of $x_{g,j}$ for $g\in\Gamma_v$. So $A_n$ is the space of all functions on the set of the $nd$ elements $\check g=(g,j)$, $C_n$ is the subspace of the functions $\check g\mapsto c(x_{\check g})$ with $c\in R_{rn}$, and $\cE_n=C_n\oplus A_n/C_n$. For $\hat f=(f,\epsilon,i)$ let
-\[
-S(\hat f)=\{g\in\Gamma_v:J(f,g)+\epsilon\,[f=g]=1\}.
-\]
-For one of the two values of $\epsilon$ this is the row $N(f)$ of the tournament, and for the other one it is~$N[f]$. Two distinct edges in $\Gamma_v$ have distinct heads. So $J'(\hat f,\check g)=1$ for $\check g=(g,j)$ if and only if $g\in S(\hat f)$.
+\section{The formal proof}\label{sec:lean}
+The Lean project and a workflow that checks it automatically are available at \url{https://github.com/philipphungerlaender-coder/odd-crossing-lemma-2-27}. All versions are archived on Zenodo, doi:10.5281/zenodo.25832938. The file \file{Challenge.lean} contains all definitions and the seventeen statements in Table~\ref{tab:lean}. Only the two definitions for the form $\Phi$ are new, and this form is written out there explicitly. The definitions of a graph and a drawing are the ones in OpenAI's formal proof for complete graphs~\cite{OAIn}, and the other definitions are taken from the formal proofs for~\cite{H2} and for version~1; nothing is changed except for the names of some bound variables. The proof uses only the three standard axioms of Lean.
 
-Let $L$ be the space of all $\varphi\in X_v$ with $\fB(\varphi,\psi)=0$ for all $\psi\in Y_v$. Then $\rk\fB_{v,v}=\dim X_v-\dim L$, and we have to estimate $\dim L$ from above. Let $\varphi\in L$. We regard the polynomials $\varphi_{\hat f}\in R_{rn}$ as elements of~$C_n$.
-
-\emph{Step 1.} We show that
-\begin{equation}\label{eq:inC}
-\sum_{\hat f}t_{\hat f}^k\,1_{S(\hat f)}\varphi_{\hat f}\in C_n\qquad\text{for }0\le k<2rn .
-\end{equation}
-Let $\lambda_{\check g}=\prod(x_{\check g}+x_{\check g'})^{-1}$, where $\check g'$ runs through the other $nd-1$ elements of $\check\Gamma$ with tail~$v$. By Lagrange's interpolation formula $\sum_{\check g}\lambda_{\check g}\,q(x_{\check g})=0$ for every polynomial $q$ of degree at most $nd-2$. So all elements $z$ of $C_n$ satisfy the equations
-\begin{equation}\label{eq:parity}
-\sum_{\check g}\lambda_{\check g}\,x_{\check g}^c\,z(\check g)=0\qquad\text{for }0\le c<n(d-r).
-\end{equation}
-These are $n(d-r)$ independent equations, and $\dim C_n=rn$. So $C_n$ is the space of all $z\in A_n$ with~\eqref{eq:parity}. For $0\le c<n(d-r)$ and $0\le k<2rn$ the polynomials $\psi_{\check g}(t)=\lambda_{\check g}\,x_{\check g}^c\,t^k$ form an element of~$Y_v$, again by Lagrange's formula. For this $\psi$ the equation $\fB(\varphi,\psi)=0$ is \eqref{eq:parity} for the function $z=\sum_{\hat f}t_{\hat f}^k\,1_{S(\hat f)}\varphi_{\hat f}$. This proves~\eqref{eq:inC}.
-
-\emph{Step 2.} Let $h_{\hat f}=(\varphi_{\hat f},[1_{S(\hat f)}\varphi_{\hat f}])\in E_{S(\hat f)}\subseteq\cE_n$. By \eqref{eq:X} and \eqref{eq:inC} we have
-\begin{equation}\label{eq:power}
-\sum_{\hat f}t_{\hat f}^k\,h_{\hat f}=0\qquad\text{for }0\le k<2rn .
-\end{equation}
-The number of the elements $\hat f$ is~$2nd$. Let $\mu_{\hat f}=\prod(t_{\hat f}+t_{\hat f'})^{-1}$, where $\hat f'$ runs through the other elements of $\hat\Gamma$ with tail~$v$. For $h\in\cE_n\otimes R_{2n(d-r)}$ the family $h_{\hat f}=\mu_{\hat f}\,h(t_{\hat f})$ satisfies \eqref{eq:power} by Lagrange's formula. These families form a space of dimension $2n(d-r)\dim\cE_n$, because $h$ has a smaller degree than the number of points~$t_{\hat f}$. The space of all families in $\cE_n$ with~\eqref{eq:power} has the same dimension. So every family with~\eqref{eq:power} has this form. Since $\varphi$ is determined by the family $(h_{\hat f})$, we get $\dim L\le\dim H$ with
-\[
-H=\bigl\{h\in\cE_n\otimes R_{2n(d-r)}:h(t_{\hat f})\in E_{S(\hat f)}\text{ for all }\hat f\bigr\}.
-\]
-
-\emph{Step 3.} The sets $S(\hat f)$ for the $2d$ pairs $(f,\epsilon)$ are the $2d$ rows of the tournament, and for every pair there are $n$ points~$t_{\hat f}$. The spaces $\cE_n$ and $E_S$ are defined over the algebraic closure of the field $K_0(x_{\check g}:\check g\in\check\Gamma)$ in~$K$, and the variables $t_{\hat f}$ are algebraically independent over this field. So we can apply Lemma~\ref{lem:count} to~$H$, with this field in place of~$K_0$, with the $2d$ pairs $(f,\epsilon)$ in place of the elements of~$V$, and with $k=2n(d-r)$. Since $\dim\cE_n=nd$, we get
-\begin{align*}
-\dim H\ &\le\ \max_F\Bigl(2n(d-r)\dim F-n\sum_{S\in\cR}\dim F/(F\cap E_S)\Bigr)+2d\sqrt n\cdot nd\\
-&=\ n\,\max_F\Bigl(\sum_{S\in\cR}\dim(F\cap E_S)-2r\dim F\Bigr)+2d^2n^{3/2}\ =\ n\,\delta_n+2d^2n^{3/2},
-\end{align*}
-where $F$ runs through the subspaces of $\cE_n$ and $\delta_n$ is the number from Theorem~\ref{thm:semistable}. With \eqref{eq:dimX} we get the inequality of the proposition for $\varepsilon_n=\frac{\delta_n}n+\frac{2d^2}{\sqrt n}$. By Theorem~\ref{thm:semistable} we have $\varepsilon_n\to0$.
-\end{proof}
-
-\subsection{The end of the proof of Theorem~\ref{thm:pairs}}\label{sec:endpairs}
-\paragraph{Integers.} Let $r$ be an integer with $1\le r\le m_2$. We choose bases in all spaces $X_v$ and $Y_v$ and apply Lemma~\ref{lem:blocks} to the matrix of~$\fB$, whose blocks belong to the forms~$\fB_{v,v'}$. Let $u=\sum_{v\in V_1}\rk\fB_{v,v}$. Since $\sum_{v\in V_1}d_v=e$, Proposition~\ref{prop:star} gives $u\ge n^2\bigl(2r(e-rm_1)-\varepsilon'_n\bigr)$ with $\varepsilon'_n\to0$ for $n\to\infty$. Because of $2t-1\ge0$ and Lemma~\ref{lem:B} we get
-\begin{align*}
-n^2\Bigl(2w(J)+\sum_{x\in V_2}d_x(d_x-1)\Bigr)\ &\ge\ (2t-1)\,u-t^2\,\rk\fB\\
-&\ge\ n^2\Bigl((2t-1)\bigl(2r(e-rm_1)-\varepsilon'_n\bigr)-4t^2r\,(m_2-r)\Bigr).
-\end{align*}
-We divide by $2n^2$ and let $n$ tend to infinity.
-
-\paragraph{Real numbers.} Let $r=\frac pl\le m_2$ with integers $p,l\ge1$. We replace every vertex $x\in V_2$ by $l$ vertices $(x,1),\dots,(x,l)$ with the same neighbors as~$x$. The edges of the new graph $G'$ are the pairs $(f,\sigma)$ with $f\in\Gamma$ and $1\le\sigma\le l$, where $(f,\sigma)$ has the endpoints $a(f)$ and $(b(f),\sigma)$. Let
-\[
-J''\bigl((f,\sigma),(g,\tau)\bigr)=J(f,g)+[b(f)=b(g)]\,[\sigma<\tau].
-\]
-This is a crossing matrix of~$G'$: The new term is determined by the head of $(f,\sigma)$ and by $(g,\tau)$, so (J1) holds. If $(f,\sigma)$ and $(g,\tau)$ are different edges with the same tail, then either $f\ne g$ and $b(f)\ne b(g)$, or $f=g$ and $\sigma\ne\tau$. In both cases (J2) holds. We compute~$w(J'')$. Let $f,g\in\Gamma$ with $a(f)\ne a(g)$. If $b(f)\ne b(g)$ and $J(f,g)=1$, then $(f,g)$ gives $l^2$ pairs of edges of $G'$ that are counted in~$w(J'')$. If $b(f)=b(g)$, then the pairs with $\sigma=\tau$ are not independent, and $J(f,g)+[\sigma<\tau]=1$ for exactly half of the $l(l-1)$ pairs $(\sigma,\tau)$ with $\sigma\ne\tau$. So with $P=\sum_{x\in V_2}d_x(d_x-1)$ we have
-\[
-w(J'')=l^2w(J)+\frac{l(l-1)}2\,P .
-\]
-The graph $G'$ has $le$ edges, its classes have $m_1$ and $lm_2$ vertices, and the vertices $(x,\sigma)$ have degree~$d_x$. So the theorem for $G'$, $J''$ and the integer~$p\le lm_2$ says that
-\[
-l^2w(J)+\frac{l(l-1)}2\,P+\frac l2\,P\ \ge\ (2t-1)\,p\,(le-pm_1)-2t^2p\,(lm_2-p).
-\]
-The left-hand side is $l^2\bigl(w(J)+\frac12P\bigr)$. We divide by $l^2$ and get the theorem for $r=\frac pl$. Since the right-hand side of the theorem is a continuous function of~$r$, it holds for all real numbers $r$ with $0<r\le m_2$.\qed
-
-\section{The crossing lemma}\label{sec:consequences}
-In this section we prove Theorems~\ref{thm:explicit} and~\ref{thm:degrees}. Part (b) of Theorem~\ref{thm:degrees} is the inequality \eqref{eq:drawingbound} for a drawing $D$ of $G$ with $w(D)=\iocr(G)$. If $G'$ is a subgraph of $G$, then every drawing of $G$ contains a drawing of~$G'$, and so $\iocr(G')\le\iocr(G)$.
-
-\subsection{Bipartite graphs}
-The last term in Corollary~\ref{cor:degrees}(b) contains only the degrees in one class, and we can choose which class this is. For bipartite graphs in which some degrees are very large we use this twice.
-\begin{proof}[Proof of Theorem~\ref{thm:explicit}\textup{(b)}]
-We use induction on the number of vertices of~$G$. Let $V_1$ and $V_2$ be the classes, let $B=\frac{e^3}{27m_1m_2}$ and $\delta=15\sqrt[4]{m/e}$. So $\frac me=\frac{\delta^4}{50625}$. If $\delta\ge1$, the right-hand side is not positive. So let $\delta<1$. We put
-\[
-y=\frac\delta6,\qquad K=\frac{16}{y^3}=\frac{3456}{\delta^3}.
-\]
-Then
-\begin{equation}\label{eq:bipartiteerror}
-\frac{27K}4\cdot\frac me=\frac{23328}{\delta^3}\cdot\frac{\delta^4}{50625}<\frac{47}{100}\,\delta .
-\end{equation}
-For $i=1,2$ let $U_i$ be the set of the vertices in $V_i$ with degree larger than $\frac{Ke}{m_i}$, and let $h_i=|U_i|$. The sum of the degrees in $V_i$ is $e$, so $h_i\le\frac{m_i}K$.
-
-\emph{Case 1: At most $ye$ edges have an endpoint in~$U_2$.} We delete the vertices in~$U_2$. Then $e_*\ge(1-y)e$ edges remain, the second class has at most $m_2$ vertices, and their degrees are at most~$\frac{Ke}{m_2}$. Corollary~\ref{cor:degrees}(b) gives
-\[
-\iocr(G)\ge\frac{e_*^3}{27m_1m_2}-\frac{e_*^2}{9m_1}-\frac14\cdot\frac{Ke}{m_2}\,e_*\ge B\Bigl((1-y)^3-\frac{3m_2}e-\frac{27K}4\cdot\frac{m_1}e\Bigr).
-\]
-Here $(1-y)^3\ge1-3y=1-\frac\delta2$ and $\frac{3m_2}e\le\frac{3\delta^4}{50625}<\frac\delta{100}$. With \eqref{eq:bipartiteerror} we get $\iocr(G)\ge B(1-\delta)$.
-
-\emph{Case 2: More than $ye$ edges have an endpoint in $U_2$, and at least half of them have no endpoint in~$U_1$.} Let $e'>\frac{ye}2$ be the number of edges between $U_2$ and $V_1\setminus U_1$. We use Corollary~\ref{cor:degrees}(b) for the graph with these edges, with $U_2$ as the first class and $V_1\setminus U_1$ as the second class. The second class has at most $m_1$ vertices, and their degrees are at most $\frac{Ke}{m_1}$. So
-\[
-\iocr(G)\ge\frac{e'^2}{27h_2m_1}\,(e'-3m_1)-\frac14\cdot\frac{Ke}{m_1}\,e'.
-\]
-We have $e'>\frac{\delta e}{12}=\frac{50625}{12\,\delta^3}\,m\ge6m_1$ and $h_2\le\frac{m_2}K$. So the first term is at least
-\[
-\frac{e'^3}{54h_2m_1}\ge\frac{y^3K}{8\cdot54}\cdot\frac{e^3}{m_1m_2}=\frac1{27}\cdot\frac{e^3}{m_1m_2}=B .
-\]
-The subtracted term is at most $\frac{Ke^2}{4m_1}=\frac{27K}4\cdot\frac{m_2}e\,B$. With \eqref{eq:bipartiteerror} we get $\iocr(G)\ge B(1-\delta)$.
-
-\emph{Case 3: More than $ye$ edges have an endpoint in $U_2$, and more than half of them have an endpoint in~$U_1$.} Let $G''$ be the graph with the classes $U_1$ and $U_2$ and with all edges between them. It has $e''>\frac{ye}2$ edges, and it has fewer vertices than $G$, because $h_i\le\frac{m_i}K<m_i$. For $i=1,2$ we have
-\[
-\frac{h_i}{e''}\le\frac{m_i}K\cdot\frac2{ye}=\frac{y^2}8\cdot\frac{m_i}e\le\frac me .
-\]
-So the theorem for $G''$ gives
-\[
-\iocr(G)\ge\iocr(G'')\ge\frac{e''^3}{27h_1h_2}(1-\delta)\ge\frac{y^3K^2}8\,B(1-\delta)\ge B(1-\delta),
-\]
-because $\frac{y^3K^2}8=\frac{32}{y^3}\ge1$.
-\end{proof}
-
-\subsection{All graphs}
-We divide the vertices of a graph into two classes at random.
-\begin{proof}[Proof of Theorem~\ref{thm:degrees}\textup{(a)}]
-Let $D$ be a drawing of $G$ with $w(D)=\iocr(G)$. We put every vertex into $V_1$ or into $V_2$, each with probability~$\frac12$, independently of the other vertices. Let $m_1=|V_1|$ and $m_2=|V_2|$, let $G'$ be the bipartite graph with all edges of $G$ between $V_1$ and $V_2$, let $e'$ be the number of its edges, and let $D'$ be its drawing in~$D$. We claim that
-\begin{equation}\label{eq:densestep}
-2w(D')+\frac12\sum_{x\in V_2}d'_x(d'_x-1)\ \ge\ (2s-1)\,s\,(e'-sm_1)-2s^3(m_2-s),
-\end{equation}
-where $d'_x$ is the degree of $x$ in~$G'$. For $m_2\ge s$ this is twice the inequality \eqref{eq:drawingbound} with $r=t=s$. For $m_2<s$ we have $m_1>n-s\ge s+1$. Since $e'\le m_1m_2$, the right-hand side of \eqref{eq:densestep} is at most
-\[
-s\,(m_2-s)\bigl((2s-1)m_1-2s^2\bigr)\ \le\ 0,
-\]
-because $(2s-1)(s+1)=2s^2+s-1\ge2s^2$. So \eqref{eq:densestep} is true in this case, too.
-
-The expected values of $w(D')$, $e'$, $m_1$ and $m_2$ are $\frac{w(D)}4$, $\frac e2$, $\frac n2$ and~$\frac n2$. A vertex $x$ belongs to $V_2$ and two given neighbors of $x$ belong to $V_1$ with probability~$\frac18$. So the expected value of the sum in \eqref{eq:densestep} is $\frac18\sum_vd_v(d_v-1)$. We take expected values in \eqref{eq:densestep} and multiply by~$2$:
-\[
-\iocr(G)+\frac18\sum_vd_v(d_v-1)\ \ge\ (2s-1)\,s\,(e-sn)-2s^3(n-2s)=2s^2\,(e-2sn+2s^2)-s\,(e-sn). \qedhere
-\]
-\end{proof}
-For graphs with vertices of very large degree we need another version of this argument. We always put these vertices into the first class, because the bounds contain only the degrees in the second class. Here we do not need the term $r$ in the factor $m_2-r$ in Theorem~\ref{thm:pairs}. For every drawing $D$ of a bipartite graph as in Theorem~\ref{thm:degrees}(b) we have
-\begin{equation}\label{eq:parameters}
-2w(D)+\frac12\sum_{x\in V_2}d_x(d_x-1)\ \ge\ (2t-1)\,r\,(e-rm_1)-2t^2r\,m_2\qquad\text{for all real }r>0\text{ and }t\ge\tfrac12 .
-\end{equation}
-For $r\le m_2$ this follows from~\eqref{eq:drawingbound}. For $r>m_2$ the right-hand side is not positive, because $e\le m_1m_2\le rm_1$.
-\begin{proposition}\label{prop:partition}
-Let $G$ be a graph with $n$ vertices and $e$ edges, and let $U$ be a set of $h<n$ vertices of~$G$. Let $G[U]$ be the graph with the vertex set $U$ and with all edges of $G$ inside~$U$, let $e_U$ be the number of its edges, and let $e_*=e-e_U$. For $x\notin U$ let $h_x$ be the number of neighbors of $x$ in~$U$. Then
-\[
-\iocr(G)\ \ge\ \frac{2e_*^3}{27(n^2-h^2)}-\frac{2e_*^2}{9(n+h)}-\frac18\sum_{x\notin U}\bigl((d_x+h_x)^2-d_x-3h_x\bigr)+\iocr(G[U]).
-\]
-\end{proposition}
-\begin{proof}
-Let $D$ be a drawing of $G$ with $w(D)=\iocr(G)$. Let $w_*$ be the number of pairs of independent edges that cross an odd number of times in $D$ and such that neither edge is inside~$U$. The number of pairs of independent edges inside $U$ that cross an odd number of times is at least $\iocr(G[U])$. So $\iocr(G)\ge w_*+\iocr(G[U])$.
-
-All vertices in $U$ belong to the first class $V_1$. Every other vertex belongs to $V_1$ or to $V_2$, each with probability~$\frac12$, independently of the other vertices. Let $G'$ be the bipartite graph with all edges of $G$ between $V_1$ and $V_2$, and let $D'$ be its drawing in~$D$. An edge inside $U$ is never in~$G'$, and every other edge is in $G'$ with probability~$\frac12$. If two independent edges are not inside~$U$, both are in $G'$ with probability~$\frac14$. So the expected values of $w(D')$, of the number of edges of $G'$, of $|V_1|$ and of $|V_2|$ are
-\[
-\frac{w_*}4,\qquad\frac{e_*}2,\qquad h+\frac{n-h}2=\frac{n+h}2,\qquad\frac{n-h}2 .
-\]
-Let $x\notin U$, and let $d'_x$ be the number of neighbors of $x$ in~$V_1$. A neighbor $y$ of $x$ belongs to $V_1$ with probability $p_y=1$ if $y\in U$, and $p_y=\frac12$ otherwise. If $x$ belongs to $V_2$, the expected value of $d'_x(d'_x-1)$ is therefore
-\[
-\sum_{y\ne y'}p_yp_{y'}=\Bigl(\sum_yp_y\Bigr)^2-\sum_yp_y^2=\frac{(d_x+h_x)^2}4-\frac{d_x+3h_x}4=:\epsilon_x ,
-\]
-where the sums extend over neighbors of~$x$. We use \eqref{eq:parameters} for $D'$ with fixed numbers $r>0$ and $t\ge\frac12$ and take expected values. After multiplication by~$2$ we get
-\begin{equation}\label{eq:average}
-w_*+\frac12\sum_{x\notin U}\epsilon_x\ \ge\ (2t-1)\,r\,\bigl(e_*-r(n+h)\bigr)-2t^2r\,(n-h).
-\end{equation}
-The numbers $\epsilon_x$ are not negative. The first two terms in the proposition are $\frac{2e_*^2(e_*-3(n-h))}{27(n^2-h^2)}$. So for $e_*<\frac32(n-h)$ there is nothing to prove. For $e_*\ge\frac32(n-h)$ we choose $r=\frac{e_*}{3(n+h)}$ and $t=\frac{e_*}{3(n-h)}\ge\frac12$. Then the right-hand side of \eqref{eq:average} is
-\[
-r\Bigl(\Bigl(\frac{2e_*}{3(n-h)}-1\Bigr)\frac{2e_*}3-\frac{2e_*^2}{9(n-h)}\Bigr)=\frac{e_*}{3(n+h)}\Bigl(\frac{2e_*^2}{9(n-h)}-\frac{2e_*}3\Bigr)=\frac{2e_*^3}{27(n^2-h^2)}-\frac{2e_*^2}{9(n+h)}. \qedhere
-\]
-\end{proof}
-\begin{proof}[Proof of Theorem~\ref{thm:explicit}\textup{(a)}]
-We use induction on~$n$. Let $c=\frac en$ and $B=\frac{2e^3}{27n^2}=\frac2{27}c^2e$. If $c\le256$, the right-hand side is not positive. So let $c>256$. Let $U$ be the set of the vertices with degree larger than~$c^{3/2}$, and let $h=|U|$. The sum of all degrees is $2e=2cn$. So
-\begin{equation}\label{eq:fewlarge}
-\frac hn\ \le\ \frac2{\sqrt c}\ <\ \frac18 .
-\end{equation}
-We use Proposition~\ref{prop:partition} and its notation. In $\sum_{x\notin U}(d_x+h_x)$ every edge that is not inside $U$ is counted twice: an edge with one endpoint $x\notin U$ is counted once in $d_x$ and once in~$h_x$. So this sum is~$2e_*$. Since $d_x+h_x\le2d_x\le2c^{3/2}$ for $x\notin U$, we get
-\[
-\frac18\sum_{x\notin U}(d_x+h_x)^2\le\frac{c^{3/2}}4\sum_{x\notin U}(d_x+h_x)=\frac{c^{3/2}e_*}2\le\frac{c^{3/2}e}2=\frac{27}{4\sqrt c}\,B .
-\]
-Moreover $\frac{2e_*^2}{9(n+h)}\le\frac{2e^2}{9n}=\frac3c\,B$. So the proposition gives
-\begin{equation}\label{eq:step}
-\iocr(G)\ \ge\ B\Bigl(\Bigl(\frac{e_*}e\Bigr)^3-\frac{27}{4\sqrt c}-\frac3c\Bigr)+\iocr(G[U]).
-\end{equation}
-We have $\frac3c\le\frac3{16\sqrt c}$. If $e_U=0$, then $e_*=e$, and \eqref{eq:step} is sufficient, because $\frac{27}4+\frac3{16}<16$.
-
-Now let $e_U\ge1$. By \eqref{eq:fewlarge} the graph $G[U]$ has fewer vertices than $G$, and we can use the theorem for $G[U]$. Let $\lambda=\frac{e_U}{ch}$. So $\lambda$ is the quotient of $\frac{e_U}h$ and~$\frac en$. Then $\frac{e_U}e=\lambda\frac hn$ and $\frac{e_U^3}{h^2}=\lambda^3c^3h=\lambda^3\frac hn\cdot c^2e$. Since $16\sqrt{\frac h{e_U}}=\frac{16}{\sqrt{\lambda c}}\le\frac1{\sqrt\lambda}$, we get
-\[
-\iocr(G[U])\ \ge\ \frac{2e_U^3}{27h^2}\Bigl(1-16\sqrt{\frac h{e_U}}\,\Bigr)\ \ge\ B\,\frac hn\,\bigl(\lambda^3-\lambda^{5/2}\bigr)\ \ge\ B\,\frac hn\Bigl(\frac{\lambda^3}2-\frac{\lambda^2}2\Bigr),
-\]
-because $\lambda^{5/2}\le\frac12(\lambda^2+\lambda^3)$. Moreover $\bigl(\frac{e_*}e\bigr)^3=\bigl(1-\frac{e_U}e\bigr)^3\ge1-3\lambda\frac hn$. We insert this in \eqref{eq:step} and get
-\[
-\iocr(G)\ \ge\ B\Bigl(1-\frac hn\,\varphi(\lambda)-\frac{27}{4\sqrt c}-\frac3{16\sqrt c}\Bigr),\qquad\varphi(\lambda)=3\lambda+\frac{\lambda^2}2-\frac{\lambda^3}2 .
-\]
-For $\lambda\ge0$ the largest value of $\varphi$ is attained at $\lambda=\frac{1+\sqrt{19}}3$, and it is smaller than~$4.2$. By \eqref{eq:fewlarge} we have $\frac hn\varphi(\lambda)\le\frac{8.4}{\sqrt c}$. So $\iocr(G)\ge B\bigl(1-\frac{16}{\sqrt c}\bigr)$, because $8.4+\frac{27}4+\frac3{16}<16$.
-\end{proof}
-
-\section{Other surfaces}\label{sec:surfaces}
-Let $S$ be a closed connected surface, and let $h=2-\chi(S)$ be its \emph{Euler genus}, where $\chi(S)$ is the Euler characteristic. So $h=0$ for the sphere, $h=1$ for the projective plane, and $h=2$ for the torus and for the Klein bottle. Drawings on $S$ are defined as in the plane, and $\iocr_S(G)$ is the minimum of $w(D)$ over all drawings $D$ of $G$ on~$S$. It is a lower bound for the crossing number $\crn_S(G)$, the pair crossing number and the odd crossing number on~$S$. The matrices for drawings on $S$ have an additional term of rank at most~$h$. For Theorem~\ref{thm:surfaces} this is the only change in the proof.
-
-Let $G$ be a graph with the set $\Gamma$ of edges. We call a matrix $J=(J(f,g))_{f,g\in\Gamma}$ over $\F$ a \emph{crossing matrix of genus $h$} of $G$ if $J(f,g)+J(g,f)=1$ for any two edges $f$ and $g$ with exactly one common endpoint, and if there are a matrix $M$ over $\F$ of rank at most $h$ and numbers $\rho(u,f),\rho'(u,f)\in\F$ for all vertices $u$ and all edges $f$ such that
-\begin{equation}\label{eq:genus}
-J(f,g)=\sum_{u\in f}\rho(u,g)+\sum_{u'\in g}\rho'(u',f)+M(f,g)\qquad\text{for all }f,g\in\Gamma .
-\end{equation}
-As before, $w(J)$ is the number of ordered pairs $(f,g)$ of independent edges with $J(f,g)=1$.
-\begin{lemma}\label{lem:surfacedrawing}
-For every drawing $D$ of a graph $G$ on a closed connected surface of Euler genus $h$ there is a crossing matrix $J$ of genus $h$ of $G$ with $w(J)=2w(D)$.
-\end{lemma}
-\begin{proof}
-We change the proof of Lemma~\ref{lem:drawing} as follows. We may assume that the edges are polygonal arcs for a triangulation of the surface~$S$. Let $B$ be a small closed disc in $S$ that contains no vertex and no point of an edge. We regard $B$ as a round disc in the plane. The ray that starts at a vertex $u$ is replaced by an arc $r_u$ from $u$ to the boundary of~$B$. We choose these arcs one after the other such that they are pairwise disjoint, contain no other vertices and no inner points of~$B$, and are in general position with respect to the edges. This is possible, because $S\setminus B$ remains connected if we remove such arcs. The numbers $\rho(u,f)$ are defined as before with these arcs. We go around the boundary of~$B$ once, and we put $\varepsilon(u',u)=1$ if we meet $r_{u'}$ before~$r_u$, and $\varepsilon(u',u)=0$ otherwise. We extend every edge $f$ to a closed curve~$\bar f$: we add the two arcs $r_u$ with $u\in f$ and the segment in $B$ between their endpoints. Let $y_f$ be the class of $\bar f$ in the homology group $H_1(S;\F)$. This group is a vector space of dimension $h$ over~$\F$, and the intersection form $\omega$ on it is bilinear and symmetric. Two closed curves in general position with the classes $y$ and $z$ cross $\omega(y,z)$ times modulo~$2$. Let
-\[
-J(f,g)=\sum_{u\in f}\rho(u,g)+\sum_{u'\in g}\rho(u',f)+\sum_{u\in f,\,u'\in g}\varepsilon(u',u)+\omega(y_f,y_g).
-\]
-The matrix $M$ with the entries $\omega(y_f,y_g)$ has rank at most~$h$. It is symmetric, so $J(f,g)+J(g,f)$ is the same as in the proof of Lemma~\ref{lem:drawing}. Hence $J$ is a crossing matrix of genus~$h$.
-
-Now let $f$ and $g$ be independent. Then $\bar f$ and $\bar g$ cross $\omega(y_f,y_g)$ times modulo~$2$. The first two sums count the crossings of $g$ with the arcs of $\bar f$ and of $f$ with the arcs of~$\bar g$. These arcs do not cross each other, and the two segments in $B$ cross if and only if the third sum is~$1$. So the number of crossings of $f$ and $g$ is $J(f,g)$ modulo~$2$.
-\end{proof}
-Fulek and Kyn\v cl used the form $\omega$ in a similar way for the cycles of a graph~\cite[Section~6]{FK2}, and the scalar product of vectors that belong to the edges in place of $\omega(y_f,y_g)$~\cite[Equation~(1)]{FK}.
-\begin{theorem}\label{thm:surfaces}
-Let $S$ be a closed connected surface of Euler genus~$h$.
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item For $G$ and $s$ as in Theorem~\ref{thm:degrees}\textup{(a)} we have
-\[
-\iocr_S(G)\ \ge\ 2s^2\,\bigl(e-2sn+(2-h)\,s^2\bigr)-s\,(e-sn)-\frac18\sum_vd_v(d_v-1).
-\]
-\item For $G$, $r$ and $t$ as in Theorem~\ref{thm:degrees}\textup{(b)} we have
-\[
-\iocr_S(G)\ \ge\ rt\,\Bigl(e-rm_1-tm_2+\Bigl(1-\frac h2\Bigr)rt\Bigr)-\frac r2\,(e-rm_1)-\frac14\sum_{x\in V_2}d_x(d_x-1).
-\]
-\item If $S$ is the projective plane, the torus or the Klein bottle, then Theorem~\ref{thm:explicit} and Corollaries~\ref{cor:constant}, \ref{cor:degrees} and~\ref{cor:regular} are also true for $\iocr_S$ in place of~$\iocr$.
-\end{enumerate}
-\end{theorem}
-\begin{proof}
-Let $J$ be a crossing matrix of genus $h$ of~$G$. We prove all bounds for $\frac12w(J)$ in place of $\iocr_S(G)$. By Lemma~\ref{lem:surfacedrawing} this is sufficient.
-
-(b) We use the notation of Section~\ref{sec:cross}. The matrix $J$ has the property (J2), and by \eqref{eq:genus} the matrix $J+M$ has the property~(J1). We show that
-\begin{equation}\label{eq:surfacepairs}
-w(J)+\frac12\sum_{x\in V_2}d_x(d_x-1)\ \ge\ (2t-1)\,r\,(e-rm_1)-2t^2r\,\Bigl(m_2-\Bigl(1-\frac h2\Bigr)r\Bigr).
-\end{equation}
-Half of this is~(b). In the proof of Theorem~\ref{thm:pairs} for integers~$r$, (J1) is used only for Lemma~\ref{lem:B}(a). We write $M(f,g)=\sum_{i=1}^hy_i(f)\,z_i(g)$. For $\varphi\in X^0$ and $\psi\in Y^0$ the matrix $J+M$ contributes $0$ to $\fB(\varphi,\psi)$, as in the proof of this lemma. So $\fB(\varphi,\psi)$ is the sum of the $2hr^2n^2$ products
-\[
-\Bigl(\sum_{\hat f}y_i(f)\,t_{\hat f}^k\,\varphi_{\hat f,c}\Bigr)\Bigl(\sum_{\check g}z_i(g)\,x_{\check g}^c\,\psi_{\check g,k}\Bigr)\qquad(1\le i\le h,\ 0\le c<rn,\ 0\le k<2rn)
-\]
-of linear forms in $\varphi$ and in~$\psi$. Hence $\rk\fB\le4rn^2(m_2-r)+2hr^2n^2=4rn^2\bigl(m_2-(1-\frac h2)r\bigr)$. The rest of the proof does not change. For rational numbers $r$ let $M''$ be the matrix with the entry $M(f,g)$ in the row $(f,\sigma)$ and the column~$(g,\tau)$. It has the same rank as~$M$, and as in Section~\ref{sec:endpairs} the matrix $J''+M''$ has the property~(J1).
-
-(a) In the proof of Theorem~\ref{thm:degrees}(a) we use \eqref{eq:surfacepairs} for the submatrix of $J$ whose rows and columns are indexed by the edges of~$G'$. The right-hand side of \eqref{eq:densestep} gets the additional term $-hs^4\le0$, so \eqref{eq:densestep} is still true for $m_2<s$. After multiplication by~$2$ the additional term is~$-2hs^4$.
-
-(c) For $h\le2$ the terms with $2-h$ and with $1-\frac h2$ are not negative, and we can omit them in the proof of Corollary~\ref{cor:degrees}. For the same reason \eqref{eq:parameters} is true with $w(J)$ in place of~$2w(D)$. The other proofs in Section~\ref{sec:consequences}, and the proofs of Corollaries~\ref{cor:constant} and~\ref{cor:regular}, use only these two facts, now for the submatrices of~$J$ for the subgraphs of~$G$.
-\end{proof}
-For the crossing number on orientable surfaces, Pach, Spencer and T\'oth~\cite{PST} proved that the best constant in the crossing lemma for $n\ll e\ll n^2$ is the same as in the plane, see~\cite[Section~10.2]{P}; so by~\cite{H} every constant below $\frac2{27}$ is possible for $\crn_S$ in this range. For the orientable surface of genus~$g\ge1$ and for $e\ge\max(64g,8n)$, Shahrokhi, Sz\'ekely, S\'ykora and Vr\v to~\cite{SSSV} had proved lower bounds with constants that do not depend on~$g$: of the order $\frac{e^3}{n^2}$ for $e\le\frac{n^2}g$, and of the order $\frac{e^2}g$ for $e\ge\frac{n^2}g$, see~\cite[Section~1.1]{HMP}. For $\iocr_S$ a crossing lemma was known with the constant $\frac1{64}$ for the torus~\cite[Corollary~7.3]{FPS}, and the same argument works for the projective plane~\cite[Remark~3]{S}, because a graph $G$ with $\iocr_S(G)=0$ can be embedded in this surface~\cite{PSS}. A recent preprint~\cite{Li} states the same for the Klein bottle. For all other surfaces there is an argument with graph minors that gives a crossing lemma without an explicit constant, see~\cite[Remark~3]{S} for its assumptions. In a preprint of December 30, 2026, Adiprasito and Hakavuori~\cite[Theorem~D.8.6]{AH} proved that $\iocr_S(G)\ge\min\bigl\{\frac{e^3}{243\,n^2},\frac{e^2}{27\,h}\bigr\}$ for every closed connected surface with $h\ge1$ if $e\ge9n$ and $e\ge9h$. For $h\ge3$ this is better than Theorem~\ref{thm:allsurfaces}(a) below. For $h>2$, $e\ge3n$ and $s=\frac e{3n}$ part (a) gives the bound in Corollary~\ref{cor:degrees}(a) with the additional term $-\frac{2(h-2)e^4}{81n^4}$, which is small compared with $\frac{e^3}{n^2}$ if $\frac e{n^2}$ is small. With an additional argument for the vertices of large degree we get every constant below $\frac2{27}$ on every closed connected surface if $\frac en$ is sufficiently large and $\frac e{n^2}$ is sufficiently small (Theorem~\ref{thm:allsurfaces}(b), and Corollary~\ref{cor:constant}(a) for the sphere).
-\begin{theorem}\label{thm:allsurfaces}
-Let $S$ be a closed connected surface of Euler genus~$h\ge1$.
-\begin{enumerate}[label=\textup{(\alph*)},nosep]
-\item We have $\iocr_S(G)\ge\frac3{64(h+1)^2}\cdot\frac{e^3}{n^2}$ for every graph $G$ with $n\ge1$ vertices and $e\ge100(h+1)^2n$ edges.
-\item For every $k<\frac2{27}$ there are numbers $C$ and $\delta>0$ such that $\iocr_S(G)\ge k\,\frac{e^3}{n^2}$ for every graph $G$ with $n\ge1$ vertices and $e$ edges for which $Cn\le e\le\delta n^2$.
-\end{enumerate}
-\end{theorem}
-\begin{proof}
-For $h\le2$ this follows from Theorem~\ref{thm:surfaces}(c); in part~(a) we have $16\sqrt{n/e}\le\frac45$ and $\frac2{27}\cdot\frac15>\frac3{256}$. So let $h\ge3$. We use Proposition~\ref{prop:partition}, its proof and its notation, but we write $u$ for the number of elements of~$U$, because $h$ is the Euler genus here. For drawings on $S$ the right-hand side of \eqref{eq:parameters} has the additional term $-(h-2)r^2t^2$, and the right-hand side of \eqref{eq:average} has the additional term $-2(h-2)r^2t^2$. Let $\Delta$ be a number such that the vertices outside of $U$ have degree at most~$\Delta$. Then $\frac12\sum_{x\notin U}\epsilon_x\le\frac18\sum_{x\notin U}(d_x+h_x)^2\le\frac12\Delta e_*$, because $d_x+h_x\le2\Delta$ and $\sum_{x\notin U}(d_x+h_x)=2e_*$. Let $0<\beta\le\frac13$ and $e_*\ge\frac{n-u}{2\beta}$. We choose $r=\frac{\beta e_*}{n+u}$ and $t=\frac{\beta e_*}{n-u}$ and get
-\begin{equation}\label{eq:allsurfaces}
-\iocr_S(G)\ \ge\ \frac{2\beta^2e_*^3}{n^2-u^2}\Bigl(1-2\beta-\frac{(h-2)\beta^2e_*}{n^2-u^2}\Bigr)-\frac{e_*^2}{4n}-\frac{\Delta e_*}2+\iocr_S(G[U]).
-\end{equation}
-
-(a) Among all induced subgraphs of $G$ with at least one edge we choose a graph $G'$ with $n'$ vertices and $e'$ edges for which $\frac{e'^3}{n'^2}$ is as large as possible. Then $\bigl(\frac{e'}{n'}\bigr)^2e'\ge\bigl(\frac en\bigr)^2e$ and $e'\le e$, so $\frac{e'}{n'}\ge\frac en$. Since $\iocr_S(G)\ge\iocr_S(G')$, it is sufficient to prove the inequality for $G'$, and we may assume that $G'=G$. Let $U$ be the set of the vertices with degree larger than $\frac{6e}n$, and let $\Delta=\frac{6e}n$. The sum of all degrees is $2e$, so $u\le\frac n3$. By the choice of $G$ we have $e_U^3\le\bigl(\frac un\bigr)^2e^3\le\frac{e^3}9$, and therefore $e_*\ge\frac e2$. Let $\beta=\frac1{h+1}\le\frac14$. Since $e_*\le\frac12(n^2-u^2)$ and $(h-2)\beta<1$, the number in the large brackets in \eqref{eq:allsurfaces} is at least $1-\frac52\beta\ge\frac38$. So
-\[
-\iocr_S(G)\ \ge\ \frac{3\beta^2e_*^3}{4n^2}-\frac{e^2}{4n}-\frac{3e^2}n\ \ge\ \frac{3\beta^2e^3}{32n^2}-\frac{13e^2}{4n}\ \ge\ \frac{3\beta^2e^3}{64n^2},
-\]
-because $\frac en\ge\frac{100}{\beta^2}$. For the same reason $e_*$ is large enough for~\eqref{eq:allsurfaces}.
-
-(b) Let $c=\frac en$, let $U$ be the set of the vertices with degree larger than $c^{3/2}$, and let $\Delta=c^{3/2}$. Then $u\le\frac{2n}{\sqrt c}$. Let $c\ge16$ and $e\le\frac{n^2}h$, so that $u\le\frac n2$ and $(h-2)e<3(n^2-u^2)$. We choose a small number $\eta>0$. If $e_U\le\eta e$, we use \eqref{eq:allsurfaces} with $\beta=\frac13$. The first term is at least $\frac{2(1-\eta)^3e^3}{27n^2}\bigl(1-\frac{(h-2)e}{3(n^2-u^2)}\bigr)$, and the next two terms are at least $-\bigl(\frac1{4c}+\frac1{2\sqrt c}\bigr)\frac{e^3}{n^2}$. So we get the bound if $\eta$ and $\frac e{n^2}$ are sufficiently small and $c$ is sufficiently large. If $e_U>\eta e$, then $\frac{e_U}u\ge\frac{\eta e\sqrt c}{2n}=\frac\eta2\,c^{3/2}$. For large $c$ we can use (a) for $G[U]$, and
-\[
-\iocr_S(G)\ \ge\ \iocr_S(G[U])\ \ge\ \frac3{64(h+1)^2}\cdot\frac{e_U^3}{u^2}\ \ge\ \frac{3\eta^3c}{256(h+1)^2}\cdot\frac{e^3}{n^2}\ \ge\ k\,\frac{e^3}{n^2}. \qedhere
-\]
-\end{proof}
-\begin{corollary}\label{cor:surfacecomplete}
-Let $S$ be a closed connected surface of Euler genus~$h$, and let $\xi=\frac2{3+\sqrt{4h+1}}$. For all integers $n,m_1,m_2\ge1$ we have
-\begin{align*}
-\iocr_S(K_n)\ &\ge\ \frac{\xi^2(1-\xi)}8\,n^4-\frac{1+2\xi}8\,n^3,\\
-\iocr_S(K_{m_1,m_2})\ &\ge\ \frac{\xi^2(1-\xi)}2\,m_1^2m_2^2-\frac{\xi(1-\xi)}2\,m_1m_2^2-\frac{m_1(m_1-1)m_2}4 .
-\end{align*}
-\end{corollary}
-\begin{proof}
-We have $0<\xi\le\frac12$ and $(2-h)\,\xi^2=3\xi-1$. Let $s=\frac{\xi n}2$. If $s\ge1$, then $s\le\frac n4\le\frac{n-1}2$, and Theorem~\ref{thm:surfaces}(a) gives the first bound with the additional term $\frac n8\bigl((3+2\xi)n-2\bigr)>0$ on the right-hand side. If $s<1$, then $\xi^2(1-\xi)n<2\xi(1-\xi)<1$, and the right-hand side is negative. For the second bound let $r=\xi m_2$ and $t=\xi m_1$. For $t\ge\frac12$ it is Theorem~\ref{thm:surfaces}(b), and for $t<\frac12$ the first term on the right-hand side is smaller than the second one.
-\end{proof}
-For $h=0$ these are the bounds for the plane from Section~1. For the projective plane $\xi=\frac{3-\sqrt5}2$, and for the torus and the Klein bottle $\xi=\frac13$. Table~\ref{tab:surfaces} compares the bounds for $K_n$ with earlier results. For $K_{m_1,m_2}$ on the torus the largest term is $\frac1{27}m_1^2m_2^2$. The best earlier bound that we know has the largest term $\frac1{48}m_1^2m_2^2$~\cite[Theorem~5.1]{Ho2}, and there are drawings with at most $\frac1{24}m_1^2m_2^2$ crossings~\cite{GJ}. For large genus there is a better bound for the crossing number of $K_n$: for the orientable surface of genus $g$ our bound has the order $\frac{n^4}g$, and Hubard, de Mesmay and Parlier~\cite{HMP} proved a lower bound of the order $\frac{n^4\log^2g}g$ if $g$ and $\frac ng$ are sufficiently large. By the drawings in~\cite{SSSV} this is the right order. For the crossing number there are also bounds with the same largest terms as in Theorem~\ref{thm:surfaces} and with smaller error terms~\cite{HS}. For $h\le2$ they follow from~\cite{H} if we lift a drawing on $S$ to the sphere or to the plane. This does not work for $\iocr_S$, because two edges that cross an even number of times can have lifts that cross an odd number of times.
 \begin{table}[ht]
-\centering\small
-\begin{tabular}{lccc}
-\toprule
-& earlier lower bound & Corollary~\ref{cor:surfacecomplete} & upper bound\\
-\midrule
-projective plane & $\frac16\approx0.167$ \cite{Ho1} & $\frac{15\sqrt5-33}2\approx0.271$ & $0.3024$ \cite{AMRSS}\\[2pt]
-torus & $0.127$ \cite{WY} & $\frac29\approx0.222$ & $\frac{22}{81}\approx0.272$ \cite{E}\\[2pt]
-Klein bottle & $0.110$ \cite{Ko1} & $\frac29\approx0.222$ & $\frac{59}{216}\approx0.273$ \cite{Ko}\\
-\bottomrule
-\end{tabular}
-\caption{Bounds for the limit of $\crn_S(K_n)/\binom n4$ for $n\to\infty$. The earlier lower bounds follow by counting from the known crossing numbers of $K_{4,n}$ on the projective plane and of $K_{11}$ on the torus, and from the lower bound $22$ for the crossing number of $K_{10}$ on the Klein bottle, if one rounds up in every step. The published bounds are $\frac{41}{273}$~\cite{S}, $\frac{62}{495}\approx0.125$~\cite{WY} and~$\frac{148}{1365}\approx0.108$~\cite[Theorem~6]{Ko1}. The bounds in the third column also follow from~\cite{H}, see the text.}\label{tab:surfaces}
-\end{table}
-
-If one class of a complete bipartite graph is small, there is a better bound. For three and for four vertices in this class the coefficient of its largest term is best possible for every closed connected surface. We need two small changes in the proof of \eqref{eq:surfacepairs}. The first one is the inequality \eqref{eq:integerrank} for $p=1$ in place of Lemma~\ref{lem:blocks}. For the matrix of $\fB$ it says that
-\begin{equation}\label{eq:pone}
-\sum_{v\ne v'}\rk\fB_{v,v'}\ \ge\ 2u-2\rk\fB .
-\end{equation}
-Here $u=\sum_v\rk\fB_{v,v}$, as in Lemma~\ref{lem:blocks}, whose notation we use. The inequality~\eqref{eq:pone} has a short direct proof. For every $i$ we choose a space $Z_i$ of row vectors $z$ with $zM_{ij}=0$ for all $j<i$ such that the map $z\mapsto zM_{ii}$ is injective on $Z_i$ and $\dim Z_i\ge\rk M_{ii}-\sum_{j<i}\rk M_{ij}$. If a sum $\sum_iz_i\,(M_{i1},\dots,M_{im})$ with $z_i\in Z_i$ is~$0$, then the blocks $1,2,\dots,m$ of this vector show one after the other that $z_1=0$, $z_2=0$, \dots, $z_m=0$. So $\rk M\ge\sum_i\dim Z_i\ge u-\sum_{j<i}\rk M_{ij}$. We add this inequality and the same inequality for the reverse order of the indices, and we get~\eqref{eq:pone}. The second change concerns the pairs of edges with a common head.
-\begin{lemma}\label{lem:heads}
-Let $J$ be a crossing matrix of genus $h$ of a bipartite graph $G$ in which every vertex $x\in V_2$ has degree $d_x\ge1$. For all real numbers $r$ with $0<r\le m_2$ we have
-\[
-w(J)+\frac12\sum_{x\in V_2}(d_x-1)(d_x-2)\ \ge\ 2r\,(e-rm_1)-4r\,\Bigl(m_2-\Bigl(1-\frac h2\Bigr)r\Bigr).
-\]
-\end{lemma}
-\begin{proof}
-For every $x\in V_2$ we choose an edge $f_x$ at~$x$. Let $\zeta(f_x)=0$, and let $\zeta(g)=J(f_x,g)$ for the other edges $g$ at~$x$. For two edges $f$ and $g$ at $x$ we write $f\sim g$ if both or none of them are equal to~$f_x$. In $\F$ we have $[f\sim g]=1+[f=f_x]+[g=f_x]$. In the proof of \eqref{eq:surfacepairs} we change the matrix $J'$ in \eqref{eq:Jprime}: if $f$ and $g$ have the same head~$x$, we put
-\[
-J'(\hat f,\check g)=J(f,g)+\zeta(f)+\zeta(g)+[g=f_x]+\epsilon\,[f\sim g].
-\]
-Every new term depends only on $\hat f$ and the head of $\check g$, or only on the head of $\hat f$ and on~$\check g$. So the proof of the bound for $\rk\fB$ does not change. For $f\sim g$ there is exactly one $\epsilon$ with $J'(\hat f,\check g)=1$. In particular this is true for $f=g$, and the proof of Proposition~\ref{prop:star} does not change. Now let $f\not\sim g$. If $f=f_x$, then $J'(\hat f,\check g)=J(f_x,g)+\zeta(g)=0$. If $g=f_x$, then $J(f,g)=1+J(f_x,f)=1+\zeta(f)$, and again $J'(\hat f,\check g)=0$. So in the proof of Lemma~\ref{lem:B}(b) a pair of different edges $f$ and $g$ with a common head contributes only if $f\sim g$, and there are $\sum_x(d_x-1)(d_x-2)$ such pairs. With \eqref{eq:pone} in place of Lemma~\ref{lem:blocks} we get the inequality for integers~$r$. For rational numbers $r=\frac pl$ we change the matrix $J''$ in Section~\ref{sec:endpairs} in the same way: if $f$ and $g$ have the same head~$x$, we put
-\[
-J''\bigl((f,\sigma),(g,\tau)\bigr)=J(f,g)+[\sigma\ne\tau]\,\bigl(\zeta(f)+\zeta(g)+[g=f_x]+[\sigma<\tau]\,[f\sim g]\bigr).
-\]
-As above, for edges $f$ and $g$ with a common head we have $J''=1$ for no pair $\sigma\ne\tau$ if $f\not\sim g$, and for half of these pairs if $f\sim g$. The rest does not change.
-\end{proof}
-\begin{corollary}\label{cor:smallclass}
-Let $S$ be a closed connected surface of Euler genus~$h$. For all integers $m\ge3$ and $n\ge1$ we have
-\[
-\iocr_S(K_{m,n})\ \ge\ \frac{(m-2)^2n^2}{4\,(m-2+h)}-\frac{(m-1)(m-2)\,n}4 .
-\]
-\end{corollary}
-\begin{proof}
-Let $m_1=m$ and $m_2=n$. By Lemmas~\ref{lem:surfacedrawing} and~\ref{lem:heads}, $\iocr_S(K_{m,n})$ is at least
-\begin{align*}
-&r\,(mn-rm)-2r\,\Bigl(n-\Bigl(1-\frac h2\Bigr)r\Bigr)-\frac{(m-1)(m-2)\,n}4\\
-&\qquad=\ r\,\bigl((m-2)\,n-(m-2+h)\,r\bigr)-\frac{(m-1)(m-2)\,n}4 .
-\end{align*}
-For $r=\frac{(m-2)n}{2(m-2+h)}$ the first term is $\frac{(m-2)^2n^2}{4(m-2+h)}$.
-\end{proof}
-For $m=3$ the bound is $\frac{n^2}{4(h+1)}-\frac n2$. If $n$ is divisible by $2h+2$, this is the crossing number of $K_{3,n}$ on~$S$, which was determined by Richter and \v Sir\'a\v n~\cite{RS}. In fact $\iocr_S(K_{3,n})=\crn_S(K_{3,n})$ for all~$n$: for $n=2h+3$ the bound is positive, so every drawing of $K_{3,2h+3}$ on $S$ has two independent edges that cross an odd number of times. This also follows from a theorem of Fulek and Kyn\v cl~\cite[Theorem~7]{FK2}. Together with Tur\'an's theorem it gives the number from~\cite{RS} as a lower bound for all~$n$. For $m=4$ the bound is $\frac{n^2}{h+2}-\frac{3n}2$, and with $q=\lfloor\frac n{h+2}\rfloor$ the crossing number is at most $q\,(2n-(h+2)(q+1))\le\frac{n^2}{h+2}-n+\frac{h+2}4$~\cite[Proposition~6.1]{Ho2}. Ho conjectured that it is equal to the first of these two numbers~\cite[Conjecture~6.1]{Ho2}, and this is proved in~\cite{HS}, also for~$\iocr_S$. For $K_n$ Adiprasito and Hakavuori~\cite[Section~D.8]{AH} proved that $\iocr_S(K_n)=0$ is only possible if $h\ge\frac{(n-3)(n-4)}6$, as for drawings without crossings; Katrl\'ik~\cite{Kat} had shown this up to an error of order~$n$.
-
-\section{The formal proof and the sources}\label{sec:lean}
-The Lean project and a workflow that checks it automatically are available at \url{https://github.com/philipphungerlaender-coder/odd-crossing-lemma-2-27}. All versions are archived on Zenodo, doi:10.5281/zenodo.25832938. The file \file{Challenge.lean} contains all definitions and the twenty-nine statements in the first part of Table~\ref{tab:lean}. The definitions of a graph and a drawing are the ones in OpenAI's formal proof for complete graphs~\cite{OAIn}, and $\iocr$ is defined as in Section~1. The proof uses only the three standard axioms of Lean.
-\begin{table}[t]
 \centering\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{ll}
 \toprule
 here & in Lean\\
 \midrule
 $\iocr(G)\le\crn(G)$ & \file{independentOddCrossingNumber\_le}\\
-Theorem~\ref{thm:explicit} (a), (b) & \file{crossing\_lemma}, \file{crossing\_lemma\_bipartite}\\
-Corollary~\ref{cor:constant} (a), (b) & \file{crossing\_lemma\_constant}, \file{crossing\_lemma\_constant\_bipartite}\\
-Theorem~\ref{thm:degrees} (a), (b) & \file{parameter\_bound}, \file{parameter\_bound\_bipartite}\\
-Corollary~\ref{cor:degrees} (a), (b) & \file{degree\_bound}, \file{degree\_bound\_bipartite}\\
-Corollary~\ref{cor:regular} & \file{regular\_bound}, \file{regular\_bound\_bipartite}\\
-Theorem~\ref{thm:semistable} & \file{tournament\_semistable}\\
-Theorem~\ref{thm:pairs}, \eqref{eq:pairbound}, and \eqref{eq:surfacepairs} & \file{matrix\_pairs\_bound}\\
-Theorem~\ref{thm:pairs}, \eqref{eq:drawingbound} & \file{pairs\_bound}\\
-Theorem~\ref{thm:surfaces} (a), (b) & \file{surface\_parameter\_bound}, \file{surface\_parameter\_bound\_bipartite}\\
-Theorem~\ref{thm:surfaces} (c) & \file{surface\_} before the eight names for Theorem~\ref{thm:explicit}\\
- & and Corollaries~\ref{cor:constant}, \ref{cor:degrees} and~\ref{cor:regular}\\
-Theorem~\ref{thm:allsurfaces} (a), (b) & \file{surface\_bound\_every\_genus}, \file{surface\_constant\_every\_genus}\\
-Corollary~\ref{cor:surfacecomplete} & \file{surface\_complete\_graph}, \file{surface\_complete\_bipartite}\\
-Corollary~\ref{cor:smallclass} & \file{surface\_complete\_bipartite\_small}\\
-\midrule
-Lemma~\ref{lem:count} & \file{exists\_nodes}\\
-Lemma~\ref{lem:dims} & \file{excess\_dataSpace\_le}, \file{le\_excess\_dataSpace}\\
-Lemmas~\ref{lem:approx} and~\ref{cor:max} & \file{exists\_family}\\
-Lemma~\ref{lem:lattice} & \file{dataSpace\_inf\_le}\\
-Lemma~\ref{lem:reduced} & \file{exists\_extremal}\\
-Lemma~\ref{lem:common} & \file{exists\_common\_max}\\
-Lemma~\ref{lem:stab} (a), (b) & \file{Extremal.sum\_inf\_le}, \file{Extremal.lt\_sum\_quotient}\\
-Lemma~\ref{lem:dual} & \file{StableData.psiVal\_dual}, \file{StableData.dualSub\_isMax}\\
-Lemma~\ref{lem:drawing} & \file{exists\_parityForm}, \file{crossingMatrix\_of\_ends}\\
-Lemma~\ref{lem:blocks} & \file{sq\_sum\_blockRank\_le}, \file{le\_sum\_blockRank\_ne}\\
-Lemma~\ref{lem:B} & \file{pair\_bound}\\
-Proposition~\ref{prop:star} & \file{star\_rank}\\
-Proposition~\ref{prop:partition} & \file{partition\_bound\_best}\\
-\eqref{eq:pone} & \file{two\_mul\_sum\_blockRank\_self\_le}\\
-Lemma~\ref{lem:heads} & \file{real\_bound\_heads}\\
+Theorem~\ref{thm:linear} (a), (b) & \file{all\_graphs}, \file{bipartite\_graphs}\\
+$\iocr(K_n)\ge H(n)$, $\iocr(K_{m,n})\ge Z(m,n)$ & \file{complete\_graph}, \file{complete\_bipartite}\\
+Theorem~\ref{thm:D} & \file{ConjectureD.conjecture\_D}\\
+Corollary~\ref{cor:cubic} (a), (b) & \file{crossing\_lemma}, \file{crossing\_lemma\_bipartite}\\
+Corollary~\ref{cor:cubic} (c) & \file{crossing\_lemma\_classes}\\
+Corollary~\ref{cor:constant} (a) & \file{crossing\_lemma\_ratio}, \file{crossing\_lemma\_constant}\\
+Corollary~\ref{cor:constant} (b) & \file{crossing\_lemma\_bipartite\_ratio},\\
+ & \file{crossing\_lemma\_constant\_bipartite}\\
+Corollary~\ref{cor:constant} (c) & \file{crossing\_lemma\_constant\_classes}\\
+Corollary~\ref{cor:few} & \file{few\_odd\_crossings}, \file{few\_odd\_crossings\_bipartite}\\
+Corollary~\ref{cor:chrom} & \file{albertson}\\
 \bottomrule
 \end{tabular}
-\caption{The statements in this paper and in Lean. The first part contains the twenty-nine statements in \file{Challenge.lean}.}\label{tab:lean}
+\caption{The statements in this paper and in Lean.}\label{tab:lean}
 \end{table}
 
-The names in Table~\ref{tab:lean} belong to the namespace \file{OddCrossing}. Some of the auxiliary statements have a slightly different form in Lean. The formal proof differs from the text in the following points.
+\needspace{4\baselineskip}The formal proof differs from the text in the following points.
 \begin{enumerate}[label=\textup{(\arabic*)},nosep]
-\item Theorem~\ref{thm:semistable} is proved in Lean in the following form: Let $K$ be an infinite field of characteristic~$2$. For every $\varepsilon>0$ there is a number $n_0$ such that for every $n\ge n_0$ there are distinct elements $x_{p,i}$ of $K$ for which the difference in the theorem is at most $\varepsilon n$ for all subspaces~$F$. This is an equivalent statement. For algebraically independent $x_{p,i}$ the number $\delta_n$ is at most the corresponding number for any distinct elements $x_{p,i}$ of~$K_0$: the elements for which there is a subspace $F$ with a difference of at least a given number form a closed subset of the set of all families of distinct elements, because the subspaces $F$ of a fixed dimension form a projective variety. Conversely, let $\varepsilon>0$. For the number $\lfloor\varepsilon n\rfloor+1$ this closed subset is defined over the field with two elements. By Theorem~\ref{thm:semistable} it is a proper subset for all sufficiently large~$n$, and then its complement contains a point with coordinates in any given infinite field of characteristic~$2$.
-
-\item Drawings are only defined for the plane. The theorems and corollaries in Section~\ref{sec:surfaces} are proved with $\frac12w(J)$ in place of $\iocr_S(G)$, for every crossing matrix $J$ of genus~$h$ of~$G$. Lemma~\ref{lem:surfacedrawing}, which connects drawings and matrices, is not in the formal proof.
-
-\item In the proof of Lemma~\ref{lem:drawing} the edges can be arbitrary arcs $f,g\colon[0,1]\to\mathbb C$. For independent edges $f$ and $g$ the difference $f(s)-g(t)$ is not $0$ on the boundary of the square $[0,1]^2$. We go around the boundary once and follow a square root of this difference continuously. The edges cross an odd number of times if and only if the square root has changed its sign at the end.
-
-\item The proof of Theorem~\ref{thm:semistable} is carried out in the dual space of $C'\oplus A_n/C'$, where $C'$ is the space of the polynomials of degree less than $n(N-b)$. The subspace $F_n(\fd)$ is described there by families of vectors $u_{p,i}\in P_p$ with equations for the sums $\sum_{p,i}x_{p,i}^d\,u_{p,i}$, and not by polynomials $h$ with conditions on the values $h(x_{p,i})$. By Lagrange's interpolation formula both descriptions are equivalent. In the Lean files for the proof of this theorem, but not in \file{Challenge.lean}, the letter \file{b} stands for $N-b$ and the letter \file{r} for~$b$.
-
-\item The elements $x_{p,i}$, and in Section~\ref{sec:cross} also the elements $t_{\hat f}$, are not independent variables. They are distinct elements of an infinite field, and an averaging argument shows that they can be chosen such that the dimensions in Lemma~\ref{lem:count} are almost as expected for finitely many systems of subspaces at the same time. The errors are at most $\varepsilon n$ and not $c\sqrt n$. In the place of Lemma~\ref{lem:walk} there is an explicit quadratic function that satisfies the recursion.
-
-\item Of Lemma~\ref{lem:lattice} only the statement about the intersection is used. The statement about the sum is not necessary, because \eqref{eq:key} holds for all subspaces.
-
-\item In the proof of Theorem~\ref{thm:pairs} the number of copies in the first group is chosen after the elements $x_{y,j}$ for the second group, so the two groups have different numbers of copies. In the place of $Y_v$ the formal proof uses only the families $\psi$ from Step~1 of the proof of Proposition~\ref{prop:star}, and it estimates the rank of $\fB$ by a factorization through another space.
-
-\item The inductions in Section~\ref{sec:consequences} use the matrix $J$ of one fixed drawing of $G$ and its restrictions to subgraphs, and not drawings of the subgraphs. Corollary~\ref{cor:degrees} is proved from \eqref{eq:parameters}, and not from Theorem~\ref{thm:degrees}. In the proof of Theorem~\ref{thm:allsurfaces}(a) an induction on the number of vertices is in place of the choice of~$G'$.
-
-\item In Lean a quotient with the denominator $0$ is~$0$. Therefore the conditions that there is at least one vertex or edge are missing in \file{Challenge.lean}.
+\item In the proof of Theorem~\ref{thm:D} the formal proof works with polynomials and not with power series; for this purpose the numbers $c_p$ and the values of $\alpha_S$ and $\beta_S$ are multiplied by common denominators. It shows that if we multiply all entries of the matrix of~$\Phi$ by a common denominator, the determinant is a nonzero polynomial in the~$x_p$. So $\Phi$ is also nonsingular if the $x_p$ are algebraically independent elements of any field of characteristic~$2$. The formal proof works with the more general form with weights $\rho_{pq}$ from the remark at the end of Section~\ref{sec:proofD} (\file{conjecture\_D\_weights} in the file \file{ConjectureD/Theorem.lean}). Theorem~\ref{thm:D} is the special case in which $\rho_{pq}$ is $1$ for every arc $p\to q$ and $0$ for the other pairs. The statement with weights is not in \file{Challenge.lean}.
+\item The formal proof of Theorem~\ref{thm:linear} does not use~\cite{Ni}. It follows the proof in~\cite[Section~4]{HS}. In the plane no homology is needed, because the potentials that occur in the proof can be written down explicitly. In~(a) the formal proof uses Theorem~\ref{thm:D} at a vertex of degree $d$ for the spaces $Q_{r-1,\,d-r}$, $Q_{r-3,\,d-r+2}$ and so on, and in~(b) for the spaces $Q_{p,\,d-p-1}$ at the vertices of the class with $n$ vertices.
+\item The statements in Lean are slightly more general. Theorem~\ref{thm:linear}(a) is also stated for $r=0$. Theorem~\ref{thm:D} is also stated for $A=0$ or $B=0$, and the statement in Lean also says that $g=0$ if $\Phi(f,g)=0$ for all $f\in Q_{A,B}$. Corollaries~\ref{cor:cubic} and~\ref{cor:constant} are stated without the assumptions $n\ge1$, $N\ge1$ and $m,n\ge1$; in Lean a quotient with denominator~$0$ is~$0$, and in these cases the graph has no edges. The assumption in Corollary~\ref{cor:chrom} is that $c\ge18$ and that the graph has no proper coloring with $c-1$ colors.
 \end{enumerate}
 
-\Needspace{5\baselineskip}\paragraph{What is taken from other work.}
-\begin{itemize}[nosep]
-\item OpenAI~\cite{OAIn,OAI}: the method of evaluating polynomials at pairs of crossing edges, the pairing of cycles~\cite[Lemma~2.1]{OAIn}, a slightly stronger form of the rank inequality in Lemma~\ref{lem:blocks} \cite[Lemma~2.1]{OAI}, and the Lean definitions of graphs and drawings. The Lean project contains $176$ unchanged files from OpenAI's repository. They are used for these definitions and for the fact that every graph has a drawing.
-\item Schaefer and \v Stefankovi\v c~\cite[Section~3]{SS}: the pairing of edges modulo~$2$ for the independent odd crossing number, and the tournament at every vertex.
-\item Nie~\cite{Ni}: In his transfer theorem (Theorem~2.1) only the vertices in one class of a bipartite graph give a condition on tournaments. The same is true in Theorem~\ref{thm:pairs}. He also uses a random partition of the vertices to get a bound for all graphs from the one for bipartite graphs (proof of Theorem~1.1). Before him, Uyar~\cite[Section~3.1]{U} used random partitions with equal probabilities, and Alm\'asi and T\'oth~\cite[proof of Theorem~3]{AT} with unequal probabilities.
-\item Hungerl\"ander~\cite{H}: linear inequalities with the same largest terms for the crossing number (Theorems~1 and~3 there), and the choice of the parameters in Corollary~\ref{cor:degrees}.
-\item Hungerl\"ander~\cite{H2}: Lemma~\ref{lem:drawing} and its proof (Appendix~A there), and an extra argument for the vertices of very large degree. The argument here is different; it does not use the theorem of Hanani and Tutte.
-\item Fulek and Kyn\v cl~\cite{FK,FK2}: the use of the intersection form modulo~$2$ for drawings on surfaces, see the remark after Lemma~\ref{lem:surfacedrawing}.
-
-\end{itemize}
-New, as far as we know, are Theorems~\ref{thm:explicit}, \ref{thm:degrees}, \ref{thm:semistable}, \ref{thm:pairs}, \ref{thm:surfaces} and~\ref{thm:allsurfaces} and Lemma~\ref{lem:heads} with their corollaries and proofs, the short proof of Lemma~\ref{lem:blocks}, and the formal proofs of these results. For the crossing number, and for $K_{3,n}$ also for $\iocr_S$, some of the bounds in Section~\ref{sec:surfaces} can also be derived from earlier results, see the remarks there.
+\paragraph{What is taken from other work.} See the paragraph about earlier work in Section~1. In addition, the proofs of the corollaries are from~\cite{H}, and the proof that every drawing has a matrix $J$ with the properties that are needed is from~\cite[Appendix~A]{H2}. The matrix of the formal proof can differ from the one in Section~1 by terms that are symmetric in two edges with a common endpoint. New, as far as we know, are Theorem~\ref{thm:D} for all $A$ and~$B$ with its proof, Theorem~\ref{thm:linear} for $r\ge6$ and for $\min\{p,q\}\ge5$, Corollaries~\ref{cor:cubic}, \ref{cor:few} and~\ref{cor:chrom}, the explicit constants in Corollary~\ref{cor:constant}(a) and~(b), and the formal proofs of these results.
 
 \section*{Tool and computational resource disclosure}
 This section follows the recommendation of the Leiden Declaration on Artificial Intelligence and Mathematics~\cite{LD}. The main tool was the large language model Claude Opus~5.6 (Anthropic), called the model below.
 
-\paragraph{Role of the author.} The author initiated and directed this work. He chose the research direction, set the goals, and decided which questions were pursued and which results are in the paper. He also designed the checks: nothing is stated as a theorem or corollary unless it is proved in Lean (for other surfaces up to Lemma~\ref{lem:surfacedrawing}), and models from three companies checked a draft. He has personally read all definitions, all formal statements and all written proofs, and has checked the written proofs step by step. He has compiled the Lean project on his own computer and checked that the theorems depend only on the three standard axioms. The author assumes responsibility for all content.
+\paragraph{Role of the author.} The author initiated and directed this work. He chose the research direction, set the goals, and decided which questions were pursued and which results are in the paper. He also designed the checks: nothing is stated as a theorem or corollary unless it is proved in Lean, and models from two companies checked a draft. He has personally read all definitions, all formal statements and all written proofs, and has checked the written proofs step by step. He has compiled the Lean project on his own computer and checked that the theorems depend only on the three standard axioms. The author assumes responsibility for all content.
 
-\paragraph{Use of AI.} The model developed most of the mathematical arguments, wrote the new parts of the Lean proof (see Section~\ref{sec:lean}), searched the literature and drafted the text. The other arguments come mainly from earlier work, which is cited where it is used. Some preliminary results that led to the statement of Theorem~\ref{thm:semistable} were found with other models of Anthropic, Claude Fable~5.2 and Claude Opus~5.5. The proofs in this paper were found and written with Claude Opus~5.6, and Claude Fable~5.2 checked them independently. Claude Fable~5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini~4 Neon (Google) checked a draft in separate sessions, and so did the model itself without the context of this work. They found no error in the theorems; their corrections, mainly to details of the proofs, to references, to comparisons with earlier work and to the description of the formal proof, have been taken into account.
+\paragraph{Use of AI.} The model developed most of the mathematical arguments, wrote the new parts of the Lean proof (see Section~\ref{sec:lean}), searched the literature and drafted parts of the text. The other arguments come mainly from earlier work, which is cited where it is used. The proof of Theorem~\ref{thm:D} was found and written with Claude Opus~5.6, after preliminary results to which Claude Fable~5.2 contributed, and Claude Fable~5.2 checked it independently. Most of the other text was written with Claude Fable~5.2. Claude Fable~5.2 (Anthropic) and GPT-6.3 Astra (OpenAI) checked a draft in separate sessions, and so did the model itself without the context of this work.
 
-\paragraph{Status of verification.} All theorems and corollaries are proved formally in Lean~4 (see Section~\ref{sec:lean}); the parts of the paper without a formal proof are listed in Section~1. Lean cannot check whether the definitions and statements in the file \file{Challenge.lean} describe the intended objects. The author has read them and confirmed that they do. The model has compared the statements about earlier work with the sources or, for a few older papers that were not accessible, with later papers that cite them. The author has looked up all references that are available online. The proofs in the preprints by other authors that are cited for comparison were not checked.
+\paragraph{Status of verification.} All theorems and corollaries are proved formally in Lean~4. The parts of the paper without a formal proof are listed in Section~1. Lean cannot check whether the definitions and statements in the file \file{Challenge.lean} describe the intended objects. The author has read them and confirmed that they do. The model has compared the statements about earlier work with the sources or, for a few older papers that were not accessible, with later papers that cite them. The author has looked up all references that are available online. The proofs in the preprints by other authors that are cited were not checked, with one exception: the written proof of Theorem~\ref{thm:linear} uses the transfer theorem \cite[Theorem~2.1]{Ni}. The model has read its proof and found no error, and the formal proof does not depend on it. Lemma~\ref{lem:G} and the properties (i) to~(iii) in Section~\ref{sec:proofD} were also tested with computer programs for more than 4000 random examples over the field with $2^{16}$ elements, with weights as in the remark at the end of that section.
 
-\paragraph{Software and resources.} The formal proof uses Lean~4.34.1 and Mathlib. The new part has about $9600$ lines. The whole project, without Mathlib, compiles in less than six minutes on a computer with two processor cores and $8$~GB of memory. The program \file{comparator} from the Lean project has compared the definitions and statements with \file{Challenge.lean} and has checked the proof with the kernel of Lean and with the independent kernels nanoda and con-ron. Many intermediate statements were tested with short programs in Python and~C++.
+\paragraph{Software and resources.} The formal proof uses Lean~4.37.1 and Mathlib. The project has about 8900 lines, and about 3500 of them are new. It compiles in about one minute on two processor cores, not counting Mathlib. The program \file{comparator} from the Lean project has compared the definitions and statements with \file{Challenge.lean} and has checked the proof with the kernel of Lean and with the independent kernels nanoda and con-ron.
 
-\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
-\bibitem{AH} K.~Adiprasito and J.~Hakavuori, Of links and rings, arXiv:2612.37506v2, December 30, 2026.
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{ACNS} M.~Ajtai, V.~Chv\'atal, M.~M.~Newborn and E.~Szemer\'edi, Crossing-free subgraphs, \emph{Ann. Discrete Math.} 12 (1982), 9--12.
+\bibitem{ACF} M.~O.~Albertson, D.~W.~Cranston and J.~Fox, Crossings, colorings, and cliques, \emph{Electron. J. Combin.} 16 (2009), \#R45.
 \bibitem{AT} N.~Alm\'asi and G.~T\'oth, Improvement of the Crossing Lemma for independent crossings, arXiv:2612.35945, 2026.
 \bibitem{LD} J.~Alper et al., Leiden Declaration on Artificial Intelligence and Mathematics, June 2, 2026, doi:10.5281/zenodo.20302944; also arXiv:2609.35334.
-\bibitem{AMRSS} A.~Arroyo, D.~McQuillan, R.~B.~Richter, G.~Salazar and M.~Sullivan, Drawings of complete graphs in the projective plane, \emph{J. Graph Theory} 97 (2021), 426--440.
-\bibitem{CB} W.~Crawley-Boevey, On homomorphisms from a fixed representation to a general representation of a quiver, \emph{Trans. Amer. Math. Soc.} 348 (1996), 1909--1919.
-\bibitem{CSSW} \'E.~Czabarka, I.~Singgih, L.~A.~Sz\'ekely and Z.~Wang, Some remarks on the midrange crossing constant, \emph{Studia Sci. Math. Hungar.} 57 (2020), 187--192.
-\bibitem{E} N.~D.~Elkies, Crossing numbers of complete graphs, in: \emph{The Mathematics of Various Entertaining Subjects, Vol.~2}, Princeton University Press, 2017, 218--249.
-\bibitem{FK} R.~Fulek and J.~Kyn\v cl, $\mathbb Z_2$-genus of graphs and minimum rank of partial symmetric matrices, in: \emph{35th International Symposium on Computational Geometry (SoCG 2019)}, LIPIcs 129, 2019, 39:1--39:16.
-\bibitem{FK2} R.~Fulek and J.~Kyn\v cl, The $\mathbb Z_2$-genus of Kuratowski minors, \emph{Discrete Comput. Geom.} 68 (2022), 425--447; the numbers refer to arXiv:1803.05085.
-\bibitem{FPS} R.~Fulek, M.~J.~Pelsmajer and M.~Schaefer, Strong Hanani--Tutte for the torus, in: \emph{37th International Symposium on Computational Geometry (SoCG 2021)}, LIPIcs 189, 2021, 38:1--38:15; the number of the corollary refers to arXiv:2009.01683.
-\bibitem{GRW} A.~Golovnev, O.~Regev and O.~Weinstein, The minrank of random graphs, \emph{IEEE Trans. Inform. Theory} 64 (2018), 6990--6995; the number of the lemma refers to arXiv:1607.04842v2.
-\bibitem{GJ} R.~K.~Guy and T.~A.~Jenkyns, The toroidal crossing number of $K_{m,n}$, \emph{J. Combin. Theory} 6 (1969), 235--250.
-\bibitem{Ho1} P.~T.~Ho, The crossing number of $K_{4,n}$ on the real projective plane, \emph{Discrete Math.} 304 (2005), 23--33.
-\bibitem{Ho2} P.~T.~Ho, The toroidal crossing number of $K_{4,n}$, \emph{Discrete Math.} 309 (2009), 3238--3248.
-\bibitem{HMP} A.~Hubard, A.~de Mesmay and H.~Parlier, Crossing numbers of dense graphs on surfaces, arXiv:2506.09974, 2025.
 \bibitem{H} P.~Hungerl\"ander, A crossing lemma with constant $\frac2{27}$, arXiv:2612.44886, 2026.
 \bibitem{H2} P.~Hungerl\"ander, A crossing lemma with constant $\frac8{135}$ for the independent odd crossing number, preprint, December 31, 2026, doi:10.5281/zenodo.25823183.
-\bibitem{HS} P.~Hungerl\"ander, Crossing numbers on closed surfaces and a conjecture of Ho, in preparation, 2026.
-\bibitem{Kat} M.~Katrl\'ik, Tight leading-term bounds for the $\mathbb Z_2$-genus of complete graphs, in: \emph{34th International Symposium on Graph Drawing and Network Visualization (GD 2026)}, LIPIcs 396, 2026, 20:1--20:18.
-\bibitem{K} A.~D.~King, Moduli of representations of finite dimensional algebras, \emph{Quart. J. Math. Oxford Ser. (2)} 45 (1994), 515--530.
-\bibitem{Ko1} M.~Koman, On the crossing numbers of graphs, \emph{Acta Univ. Carolin. Math. Phys.} 10 (1969), no.~1--2, 9--46.
-\bibitem{Ko} M.~Koman, New upper bounds for the crossing number of $K_n$ on the Klein bottle, \emph{\v Casopis P\v est. Mat.} 103 (1978), 282--288.
+\bibitem{Hv1} P.~Hungerl\"ander, A crossing lemma with constant $\frac2{27}$ for the independent odd crossing number, version~1, preprint, December 31, 2026, doi:10.5281/zenodo.25832939.
+\bibitem{HS} P.~Hungerl\"ander, Crossing numbers on closed surfaces and a conjecture of Ho, preprint, version~2, January 2027, doi:10.5281/zenodo.25836527.
 \bibitem{L} F.~T.~Leighton, \emph{Complexity Issues in VLSI: Optimal Layouts for the Shuffle-Exchange Graph and Other Networks}, MIT Press, 1983.
-\bibitem{LS} S.~Lepsveridze and O.~Sol\'e-Pi, On the geodesic midrange crossing constant, arXiv:2605.16700v2, 2026.
-\bibitem{Li} H.~Li, The strong Hanani--Tutte theorem on the Klein bottle, Hexagon preprint, hexagon:2612.05928v1, December 22, 2026, \url{https://hexagonmath.org/2612.05928}.
+\bibitem{Li1} M.~Li, Two independent edges deleted from an odd-by-odd complete bipartite graph, preprint, version~1.0.0, December 31, 2026, \url{https://github.com/Myles-Math-Research/bipartite-crossings-minus-two-edges}.
+\bibitem{Li2} M.~Li, Deleting three independent edges from an odd-by-odd complete bipartite graph, preprint, December 31, 2026, \url{https://github.com/Myles-Math-Research/bipartite-crossings-minus-three-edges}, commit 7c45ed3.
 \bibitem{Ni} Z.~Nie, Crossing lemmas for the independent odd crossing number, preprint, version~3.0, December 28, 2026, \url{https://github.com/GhoulRabbit/independent-odd-crossing-lemmas}, commit b43fbfb.
 \bibitem{OAI} OpenAI, The crossing number of complete bipartite graphs, manuscript of September 23, 2026, published on October 6, 2026, \url{https://github.com/openai/math}, commit 0364b3e.
 \bibitem{OAIn} OpenAI, The crossing number of complete graphs, manuscript of September 23, 2026, published on October 6, 2026, \url{https://github.com/openai/math}, commit 0364b3e.
-\bibitem{P} J.~Pach, Geometric graph theory, in: \emph{Handbook of Discrete and Computational Geometry}, 3rd ed., CRC Press, 2017, Chapter~10.
-\bibitem{PRTT} J.~Pach, R.~Radoi\v ci\'c, G.~Tardos and G.~T\'oth, Improving the crossing lemma by finding more crossings in sparse graphs, \emph{Discrete Comput. Geom.} 36 (2006), 527--552.
-\bibitem{PST} J.~Pach, J.~Spencer and G.~T\'oth, New bounds on crossing numbers, \emph{Discrete Comput. Geom.} 24 (2000), 623--644.
-\bibitem{PT} J.~Pach and G.~T\'oth, Graphs drawn with few crossings per edge, \emph{Combinatorica} 17 (1997), 427--439.
-\bibitem{PSS} M.~J.~Pelsmajer, M.~Schaefer and D.~Stasi, Strong Hanani--Tutte on the projective plane, \emph{SIAM J. Discrete Math.} 23 (2009), 1317--1323.
-\bibitem{RS} R.~B.~Richter and J.~\v Sir\'a\v n, The crossing number of $K_{3,n}$ in a surface, \emph{J. Graph Theory} 21 (1996), 51--54.
+\bibitem{Sd} A.~Sadhu, A proof of Albertson's conjecture, arXiv:2609.01682, 2026.
 \bibitem{S} M.~Schaefer, The graph crossing number and its variants: a survey, \emph{Electron. J. Combin.}, Dynamic Survey DS21, ninth edition, 2026.
 \bibitem{SS} M.~Schaefer and D.~\v Stefankovi\v c, Crossing numbers of complete graphs: the independent odd crossing number, arXiv:2611.21516, 2026.
-\bibitem{Scho} A.~Schofield, General representations of quivers, \emph{Proc. London Math. Soc. (3)} 65 (1992), 46--64.
 \bibitem{Sch} T.~Schulze, Unbalanced tournament detectors for Harborth's conjecture, preprint, version~6.0.0, December 9, 2026, doi:10.5281/zenodo.24991549.
 \bibitem{Sch2} T.~Schulze, The crossing number of complete tripartite graphs, preprint, version~1.1.0, December 30, 2026, doi:10.5281/zenodo.25783301.
-\bibitem{SSSV} F.~Shahrokhi, L.~A.~Sz\'ekely, O.~S\'ykora and I.~Vr\v to, Drawings of graphs on surfaces with few crossings, \emph{Algorithmica} 16 (1996), 118--131.
 \bibitem{U} A.~Uyar, Crossing lemmas for independent odd crossings and graphs without short cycles, preprint, December 5, 2026, doi:10.5281/zenodo.24852165.
-\bibitem{WY} G.~Wang and J.~Yue, The toroidal crossing number of $K_{11}$, arXiv:2612.09659, 2026.
-\bibitem{Y} M.~B.~Young, Self-dual quiver moduli and orientifold Donaldson--Thomas invariants, \emph{Commun. Number Theory Phys.} 9 (2015), 437--475; the number of the section refers to arXiv:1408.4888v2.
 \end{thebibliography}
 \end{document}

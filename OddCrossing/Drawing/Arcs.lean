@@ -1,7 +1,11 @@
-import OddCrossing.Drawing.Count
-import OddCrossing.Defs
+module
+
+public import OddCrossing.Drawing.Count
+public import OddCrossing.Defs
 
 /-! The edges of a drawing as arcs in the complex plane, and the parity of the crossings of two independent edges. -/
+
+@[expose] public section
 
 noncomputable section
 open Set OAI.Paper170
@@ -160,7 +164,7 @@ theorem turn_crossings (D : AdmissibleDrawing G) {e f : E} (h : Independent G e 
     rw [← ncard_eq_toFinset_card T hTf, ← hinj.ncard_image, himg, ncard_image_of_injective X toC_injective]
     rfl
   rw [← hcard]
-  apply turn_count (continuous_arc _ e).continuousOn (continuous_arc _ f).continuousOn
+  apply turn_count ⟨le_rfl, zero_le_one⟩ (continuous_arc _ e).continuousOn (continuous_arc _ f).continuousOn
   · intro s hs t ht hst
     obtain ⟨h1, h2⟩ := common_interior h hs ht hst
     obtain ⟨x, hx, h3⟩ := arc_mem (D := D.toContinuousDrawing) (e := e) h1

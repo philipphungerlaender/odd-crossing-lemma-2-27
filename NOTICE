@@ -1,18 +1,20 @@
 A crossing lemma with constant 2/27 for the independent odd crossing number: formal proof in Lean 4
-Copyright 2026 Philipp Hungerländer
+Copyright 2026-2027 Philipp Hungerländer
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This repository contains files from the repository openai/math
+Some definitions come from the repository openai/math
 (https://github.com/openai/math, commit 0364b3e06d1c3b91010358658966a9ae79491f15),
-which are also licensed under the Apache License, Version 2.0:
+which is also licensed under the Apache License, Version 2.0:
 
-- The 176 Lean files in the directory OAI/ are unchanged copies of the files with
-  the same names in the directory lean/OAI/ of that repository.
-- The definitions of graphs, drawings and the crossing number in Challenge.lean are
-  copied from OAI/Combinatorics/CompleteCrossing/Drawing.lean, without its import of
+- The definitions of graphs, drawings and the crossing number in Challenge.lean and
+  in OddCrossing/Drawing/Basic.lean are copied from the file
+  lean/OAI/Combinatorics/CompleteCrossing/Drawing.lean, without its import of
   OAI/Combinatorics/Crossing/DrawingDefinition.lean.
 
-All other files are new or taken from the author's repository
-philipphungerlaender-coder/odd-crossing-lemma. The paper in the directory paper/ is
-licensed under CC BY 4.0.
+All other files are new or taken, partly with changes, from the first version of
+this repository or from the other repositories of the author
+(https://github.com/philipphungerlaender-coder: crossing-lemma, odd-crossing-lemma
+and crossing-numbers-on-surfaces, all under the Apache License, Version 2.0).
+
+The paper in the directory paper/ is licensed under CC BY 4.0.

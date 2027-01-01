@@ -1,8 +1,12 @@
-import OddCrossing.Drawing.Arcs
-import Mathlib.Tactic.LinearCombination
+module
+
+public import OddCrossing.Drawing.Arcs
+public import Mathlib.Tactic.LinearCombination
 
 /-! Every drawing of a graph gives a matrix over the field with two elements that tells the parity of the crossings of
 independent edges. It is a sum of terms that depend only on one endpoint of one of the two edges. -/
+
+@[expose] public section
 
 noncomputable section
 open Set OAI.Paper170

@@ -9,14 +9,15 @@ authors:
     affiliation: "University of Klagenfurt; Anexia Holding GmbH"
 doi: "10.5281/zenodo.25832938"
 repository-code: "https://github.com/philipphungerlaender-coder/odd-crossing-lemma-2-27"
-date-released: 2026-12-31
-version: "1"
+date-released: 2027-01-01
+version: "2"
 license: Apache-2.0
 keywords:
   - crossing lemma
   - independent odd crossing number
   - crossing number
-  - crossing number on surfaces
+  - bilinear form
+  - characteristic 2
   - bipartite graph
   - tournament
   - Lean 4
@@ -30,5 +31,5 @@ preferred-citation:
       orcid: "https://orcid.org/0000-0002-9596-1298"
       affiliation: "University of Klagenfurt; Anexia Holding GmbH"
   journal: "Zenodo"
-  year: 2026
+  year: 2027
   doi: "10.5281/zenodo.25832938"

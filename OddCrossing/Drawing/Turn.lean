@@ -1,6 +1,10 @@
-import OddCrossing.Drawing.SquareRoot
+module
+
+public import OddCrossing.Drawing.SquareRoot
 
 /-! The change of sign of a square root around a rectangle, and the change of sign around a crossing. -/
+
+@[expose] public section
 
 noncomputable section
 open Set

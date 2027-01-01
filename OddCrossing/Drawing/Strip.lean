@@ -1,8 +1,12 @@
-import OddCrossing.Drawing.Turn
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Order.MonotoneContinuity
+module
+
+public import OddCrossing.Drawing.Turn
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Order.MonotoneContinuity
 
 /-! Two arcs `f` and `g` that cross at a point: the turn of `f s - g t` around a narrow strip is `-1`. -/
+
+@[expose] public section
 
 noncomputable section
 open Set
@@ -27,7 +31,7 @@ theorem exists_param {f : ℝ → ℂ} (hf : ContinuousOn f (Icc 0 1)) (hi : Inj
       rw [h1]
       exact continuousOn_iff_continuous_domRestrict.mp hφ
     rw [continuousOn_iff_continuous_domRestrict]
-    exact continuous_subtype_val.comp hv
+    exact continuous_subtypeVal.comp hv
   · intro s hs t ht hst
     apply hφi hs ht
     rw [← hu2 s hs, ← hu2 t ht, hst]
@@ -80,8 +84,8 @@ theorem good_rect (hf : ContinuousOn f (Icc 0 1)) (hg : ContinuousOn g (Icc 0 1)
     rw [← uIcc_of_le (zero_le_one (α := ℝ))] at *; exact uIcc_subset_uIcc ha hb
   have h2 : uIcc c d ⊆ Icc 0 1 := by
     rw [← uIcc_of_le (zero_le_one (α := ℝ))] at *; exact uIcc_subset_uIcc hc hd
-  exact ⟨((hf.mono h1).comp continuousOn_fst fun x hx => hx.1).sub
-    ((hg.mono h2).comp continuousOn_snd fun x hx => hx.2), fun s hs t ht => sub_ne_zero.mpr (h s hs t ht)⟩
+  exact ⟨((hf.mono h1).comp continuousOn_fst fun x (hx : x ∈ uIcc a b ×ˢ uIcc c d) => hx.1).sub
+    ((hg.mono h2).comp continuousOn_snd fun x (hx : x ∈ uIcc a b ×ˢ uIcc c d) => hx.2), fun s hs t ht => sub_ne_zero.mpr (h s hs t ht)⟩
 
 /-- A crossing, with increasing parameters. -/
 theorem turn_strip_mono (hf : ContinuousOn f (Icc 0 1)) (hg : ContinuousOn g (Icc 0 1)) (hgi : InjOn g (Icc 0 1))

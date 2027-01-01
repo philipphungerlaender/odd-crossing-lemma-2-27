@@ -1,9 +1,15 @@
-import Mathlib.Analysis.Complex.BranchLogRoot
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Topology.Algebra.Field
+module
+
+public import Mathlib.Analysis.Complex.BranchLogRoot
+public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Topology.Algebra.Module.LocallyConvex
+public import Mathlib.Topology.Algebra.Field
 
 /-! Continuous square roots of functions without zeros, and their change of sign along paths and around rectangles.
 This replaces winding numbers modulo two. -/
+
+@[expose] public section
 
 noncomputable section
 open Set
